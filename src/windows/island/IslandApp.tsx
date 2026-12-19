@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQQNotifications } from "../../features/messages/qq-notifications/QQNotifications";
+import { useTelegramNotifications } from "../../features/messages/telegram/useTelegramNotifications";
 import { useWeChatReminders } from "../../features/messages/wechat/WeChatReminders";
 import { useQQMail } from "../../features/messages/qq-mail/QQMail";
 import { MessagesPanel, type MessageView } from "../../features/messages/Messages";
@@ -8,13 +9,30 @@ import { useIdleTuck } from "./useIslandAutomation";
 import { useTranslation } from "../../i18n";
 import { TodoNotebook } from "../../features/todos/TodoNotebook";
 import { openSettingsWindow } from "../settings/api";
-import { toggleTranslationWindow } from "../translation/api";
+import { listenIslandOpenMessages, listenIslandOpenTranslation } from "./api";
+import { TranslationPanel } from "../../features/translation/TranslationPanel";
+import { TodoCalendarPanel } from "../../features/todos/TodoCalendarPanel";
+import { FileShelfPanel } from "../../features/file-shelf/FileShelfPanel";
+import { AgentPanel } from "../../features/agent-status/AgentPanel";
+import { listenApprovalRequested } from "../../features/agent-status/approvals/api";
+import { QuickLinksIslandPanel } from "../../features/quick-links/QuickLinksIslandPanel";
+import { BatteryPanel } from "../../features/battery/BatteryPanel";
+import { getQuickLinksIslandHeight } from "../../features/quick-links/islandHeight";
+import {
+  useQuickLinkActiveTab,
+  useQuickLinkEditorHeight,
+  useQuickLinks,
+  useQuickLinksEditing,
+  useQuickLinkTabs,
+} from "../../features/quick-links/useQuickLinks";
+import { quickLinksInTab } from "../../features/quick-links/quickLinks";
+import { addFileShelfPaths, listenFileDrop } from "../../features/file-shelf/api";
+import type { IslandMode, IslandPage } from "./types";
 import { getAgentStatusLabel, getAgentVisualState } from "../../features/agent-status/status";
 import { useAgentStatus } from "../../features/agent-status/useAgentStatus";
 import { useIslandSettings } from "../../features/appearance/useIslandSettings";
 import { ClipboardHistoryPanel } from "../../features/clipboard/ClipboardHistoryPanel";
 import { useClipboardHistory } from "../../features/clipboard/useClipboardHistory";
-import { DshPanel } from "../../features/dsh/DshPanel";
 import { MusicPlayerPanel } from "../../features/media/MusicPlayerPanel";
 // Imported after the page panels so its CSS keeps its place in the cascade.
 import { IslandShell } from "./IslandShell";
@@ -24,6 +42,8 @@ import { useIslandWindow } from "./useIslandWindow";
 import { getExpandedIslandHeight } from "./expandedHeight";
 import { getIslandStageStyle } from "./stageStyle";
 import { useCollapsedTodo } from "./useCollapsedTodo";
+import { useAudioHold } from "./useAudioHold";
+import { COMPACT_AUDIO_COLLAPSED_ISLAND_WIDTH } from "./layout";
 import { useIslandKeyboard } from "./useIslandKeyboard";
 import { useIslandNavigation } from "./useIslandNavigation";
 // Must stay the last import: IslandApp.css overrides the feature styles above.
@@ -43,6 +63,7 @@ export function IslandApp() {
     toggleClipboardHistory,
   } = useIslandNavigation();
   const qqNotifications = useQQNotifications(mode === "collapsed" && !isTucked);
+  const telegramNotifications = useTelegramNotifications(mode === "collapsed" && !isTucked);
   const wechatReminders = useWeChatReminders(mode === "collapsed" && !isTucked);
   const qqMail = useQQMail(mode === "collapsed" && !isTucked);
   const [messageSource, setMessageSource] = useState<MessageView>("qq");
@@ -55,6 +76,9 @@ export function IslandApp() {
     reorderMusicSource,
     removeMusicSource,
   } = useMediaState();
+  const audioHoldActive = useAudioHold(
+    mediaState.audioActive || mediaState.playbackStatus === "playing",
+  );
   const [musicSettingsOpen, setMusicSettingsOpen] = useState(false);
   const agentStatus = useAgentStatus();
   const [settings, setSettings] = useIslandSettings();
@@ -69,14 +93,48 @@ export function IslandApp() {
     onMissingSaveDirectory: openSavePathSettings,
   });
 
-  const { collapsedTaskTitle, collapsedTodoCount, collapsedRunningText, collapsedIslandWidth } =
+  const hasMessagePreview = Boolean(
+    qqNotifications.preview ||
+      telegramNotifications.preview ||
+      wechatReminders.previewReceivedAt !== null ||
+      qqMail.preview,
+  );
+  const {
+    collapsedTaskTitle,
+    collapsedTodoCount,
+    collapsedRunningText,
+    collapsedIslandWidth: todoCollapsedIslandWidth,
+  } =
     useCollapsedTodo(
       todos,
       activeTodoId,
       settings,
       mode !== "collapsed" || isTucked || !settings.showCollapsedText ||
-        Boolean(qqNotifications.preview || wechatReminders.previewReceivedAt !== null || qqMail.preview),
+        hasMessagePreview,
+      hasMessagePreview,
     );
+  const compactAudio = audioHoldActive && !hasMessagePreview;
+  const collapsedIslandWidth =
+    mode === "collapsed" && compactAudio
+      ? COMPACT_AUDIO_COLLAPSED_ISLAND_WIDTH
+      : todoCollapsedIslandWidth;
+  const { links: quickLinks } = useQuickLinks();
+  const quickLinkTabs = useQuickLinkTabs();
+  const activeQuickLinkTabId = useQuickLinkActiveTab();
+  const quickLinksEditing = useQuickLinksEditing() !== null;
+  const quickLinksEditorHeight = useQuickLinkEditorHeight();
+  const activeQuickLinkTab =
+    quickLinkTabs.find((tab) => tab.id === activeQuickLinkTabId) ?? quickLinkTabs[0];
+  const quickLinksHeight =
+    page === "quickLinks"
+      ? getQuickLinksIslandHeight(
+          quickLinksInTab(quickLinks, quickLinkTabs, activeQuickLinkTab.id).length,
+          false,
+          quickLinksEditing,
+          quickLinksEditorHeight,
+        )
+      : undefined;
+
   const expandedIslandHeight = getExpandedIslandHeight({
     page,
     todoPageMode,
@@ -85,6 +143,7 @@ export function IslandApp() {
     hasMediaCommandError: Boolean(mediaCommandError),
     messageSource,
     isReadingMail: Boolean(qqMail.selectedMail),
+    quickLinksHeight,
   });
   const stageStyle = useMemo(
     () => getIslandStageStyle(settings, mode, collapsedIslandWidth, expandedIslandHeight),
@@ -99,6 +158,112 @@ export function IslandApp() {
     setMessageSource(source);
     openIslandPage("qq");
   }, [closeMailReader, openIslandPage]);
+
+  const navRef = useRef({ mode, page, isTucked });
+  navRef.current = { mode, page, isTucked };
+  const dropRestoreRef = useRef<{
+    mode: IslandMode;
+    page: IslandPage;
+    isTucked: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | null = null;
+    void listenFileDrop((event) => {
+      if (event.type === "enter") {
+        const current = navRef.current;
+        const shelfOpen = current.mode === "expanded" && current.page === "shelf";
+        if (!shelfOpen && !dropRestoreRef.current) {
+          dropRestoreRef.current = {
+            mode: current.mode,
+            page: current.page,
+            isTucked: current.isTucked,
+          };
+          openIslandPage("shelf");
+        }
+      } else if (event.type === "drop") {
+        dropRestoreRef.current = null;
+        void addFileShelfPaths(event.paths);
+      } else if (dropRestoreRef.current) {
+        const restore = dropRestoreRef.current;
+        dropRestoreRef.current = null;
+        if (restore.isTucked) {
+          tuckIsland();
+        } else if (restore.mode === "collapsed") {
+          collapseIsland();
+        } else {
+          setPage(restore.page);
+        }
+      }
+    })
+      .then((nextUnlisten) => {
+        if (disposed) nextUnlisten();
+        else unlisten = nextUnlisten;
+      })
+      .catch((error) => {
+        console.error("Failed to listen for dropped files", error);
+      });
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [openIslandPage, collapseIsland, tuckIsland, setPage]);
+
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | null = null;
+    void listenApprovalRequested(() => {
+      if (!disposed) openIslandPage("dsh");
+    })
+      .then((nextUnlisten) => {
+        if (disposed) nextUnlisten();
+        else unlisten = nextUnlisten;
+      })
+      .catch(() => {});
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [openIslandPage]);
+
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    void listenIslandOpenMessages(() => {
+      if (!disposed) {
+        openMessages(wechatReminders.snapshot.pending ? "wechat" : "qq");
+      }
+    }).then((nextUnlisten) => {
+      if (disposed) {
+        nextUnlisten();
+      } else {
+        unlisten = nextUnlisten;
+      }
+    });
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [openMessages, wechatReminders.snapshot.pending]);
+
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    void listenIslandOpenTranslation(() => {
+      if (!disposed) openIslandPage("translation");
+    }).then((nextUnlisten) => {
+      if (disposed) {
+        nextUnlisten();
+      } else {
+        unlisten = nextUnlisten;
+      }
+    });
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [openIslandPage]);
 
   const {
     clipboardHistory,
@@ -118,9 +283,7 @@ export function IslandApp() {
   const {
     isPositionDetached,
     nativeGlassState,
-    minimizeIsland,
     startIslandDrag,
-    resetIslandPosition,
   } = useIslandWindow({
     mode,
     isTucked,
@@ -147,17 +310,12 @@ export function IslandApp() {
     [agentStatus, t],
   );
 
-  const openTranslator = useCallback(() => {
-    void toggleTranslationWindow().catch((error) => {
-      console.error("Failed to open translation", error);
-    });
-  }, []);
-
   return (
     <main className={`stage stage--font-${settings.fontFamily}`} style={stageStyle}>
       <IslandShell
         qqMail={qqMail}
         qqNotifications={qqNotifications}
+        telegramNotifications={telegramNotifications}
         wechatReminders={wechatReminders}
         onOpenMessages={openMessages}
         mode={mode}
@@ -174,22 +332,20 @@ export function IslandApp() {
         collapsedRunningText={collapsedRunningText}
         collapsedTodoCount={collapsedTodoCount}
         mediaState={mediaState}
+        audioHoldActive={audioHoldActive}
         agentVisualState={agentVisualState}
         agentStatusLabel={agentStatusLabel}
         onOpenPage={openIslandPage}
         onWindowDragStart={startIslandDrag}
         onCollapse={collapseIsland}
-        onResetPosition={resetIslandPosition}
-        onMinimize={minimizeIsland}
-        onOpenTranslator={openTranslator}
         onOpenSettings={openSettingsWindow}
         onReveal={revealIsland}
         onPageChange={setPage}
       >
-        {page === "dsh" && <DshPanel />}
+        {page === "dsh" && <AgentPanel />}
         {page === "qq" && (
           <div className="message-panel">
-            <MessagesPanel qqMail={qqMail} qqNotifications={qqNotifications} wechatReminders={wechatReminders} source={messageSource} onSourceChange={openMessages} />
+            <MessagesPanel qqMail={qqMail} qqNotifications={qqNotifications} telegramNotifications={telegramNotifications} wechatReminders={wechatReminders} source={messageSource} onSourceChange={openMessages} />
           </div>
         )}
         {page === "music" && (
@@ -207,6 +363,18 @@ export function IslandApp() {
             onRemoveSource={removeMusicSource}
           />
         )}
+        {page === "translation" && <TranslationPanel />}
+        {page === "calendar" && (
+          <TodoCalendarPanel
+            today={notebookProps.currentDate}
+            todos={notebookProps.todos}
+            dailyNote={notebookProps.dailyNote}
+            archives={notebookProps.archives}
+          />
+        )}
+        {page === "shelf" && <FileShelfPanel />}
+        {page === "quickLinks" && <QuickLinksIslandPanel />}
+        {page === "battery" && <BatteryPanel />}
         {page === "clipboard" && (
           <ClipboardHistoryPanel
             snapshot={clipboardHistory}

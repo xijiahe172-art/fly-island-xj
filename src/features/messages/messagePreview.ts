@@ -1,7 +1,7 @@
 import zhCN from "../../i18n/locales/zh-CN.ts";
 import type { Translations } from "../../i18n/types";
 
-export type MessageSource = "qq" | "wechat" | "qqMail";
+export type MessageSource = "qq" | "wechat" | "qqMail" | "telegram";
 
 export type MessagePreview = {
   source: MessageSource;
@@ -15,6 +15,7 @@ export const MESSAGE_SOURCE_LABELS: Record<MessageSource, string> = zhCN.message
 export function messagePreviewText(preview: MessagePreview, copy: Translations["messages"] = zhCN.messages): string {
   if (preview.source === "wechat") return copy.wechatPreview;
   if (preview.source === "qqMail") return preview.body.trim() || copy.newMail;
+  if (preview.source === "telegram") return copy.qqPreview(preview.title.trim() || "Telegram", preview.body.trim() || copy.newMessage);
   return copy.qqPreview(preview.title.trim() || "QQ", preview.body.trim() || copy.newMessage);
 }
 

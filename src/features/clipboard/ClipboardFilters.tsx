@@ -1,39 +1,76 @@
-import { Search, X } from "lucide-react";
+import { FileText, ImageIcon, Search, Star, Type, X, type LucideIcon } from "lucide-react";
 import { useTranslation } from "../../i18n";
+import type { ClipboardItemKind, ClipboardKindFilter } from "./kind";
 import "./ClipboardFilters.css";
+
+const KIND_ICONS: Record<ClipboardItemKind, LucideIcon> = {
+  text: Type,
+  image: ImageIcon,
+  file: FileText,
+};
 
 export function ClipboardFilters({
   view,
   query,
+  kind,
   onViewChange,
   onQueryChange,
+  onKindChange,
 }: {
   view: "all" | "favorites";
   query: string;
+  kind: ClipboardKindFilter;
   onViewChange: (view: "all" | "favorites") => void;
   onQueryChange: (query: string) => void;
+  onKindChange: (kind: ClipboardKindFilter) => void;
 }) {
   const t = useTranslation();
+  const kindLabels: Record<ClipboardItemKind, string> = {
+    text: t.clipboard.kindText,
+    image: t.clipboard.kindImage,
+    file: t.clipboard.kindFile,
+  };
 
   return (
     <>
       <div className="clipboard-segments" aria-label={t.clipboard.segments}>
-        <button
-          className={view === "all" ? "clipboard-segment--active" : ""}
-          type="button"
-          aria-pressed={view === "all"}
-          onClick={() => onViewChange("all")}
-        >
-          {t.clipboard.all}
-        </button>
-        <button
-          className={view === "favorites" ? "clipboard-segment--active" : ""}
-          type="button"
-          aria-pressed={view === "favorites"}
-          onClick={() => onViewChange("favorites")}
-        >
-          {t.clipboard.favorites}
-        </button>
+        {(["all", "favorites"] as const).map((value) => {
+          const active = view === value && kind === "any";
+          return (
+            <button
+              key={value}
+              className={active ? "clipboard-segment--active" : ""}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                onViewChange(value);
+                onKindChange("any");
+              }}
+            >
+              {value === "favorites" && <Star size={13} strokeWidth={2} aria-hidden="true" />}
+              {value === "all" ? t.clipboard.all : t.clipboard.favorites}
+            </button>
+          );
+        })}
+        {(["text", "image", "file"] as const).map((value) => {
+          const Icon = KIND_ICONS[value];
+          const active = kind === value;
+          return (
+            <button
+              key={value}
+              className={active ? "clipboard-segment--active" : ""}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                onViewChange("all");
+                onKindChange(value);
+              }}
+            >
+              <Icon size={13} strokeWidth={2} aria-hidden="true" />
+              {kindLabels[value]}
+            </button>
+          );
+        })}
       </div>
 
       <label className="clipboard-search">

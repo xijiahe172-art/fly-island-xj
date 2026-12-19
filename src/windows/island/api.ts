@@ -52,3 +52,17 @@ export function resetIslandPosition() {
 export function listenIslandPositionChanged(handler: EventCallback<IslandPosition>) {
   return listen<IslandPosition>(ISLAND_POSITION_CHANGED_EVENT, handler);
 }
+
+export const ISLAND_OPEN_MESSAGES_EVENT = "island-open-messages";
+
+/** 托盘菜单没有页面上下文，只负责通知岛窗口切到消息页。 */
+export function listenIslandOpenMessages(handler: EventCallback<null>) {
+  return listen<null>(ISLAND_OPEN_MESSAGES_EVENT, handler);
+}
+
+export const ISLAND_OPEN_TRANSLATION_EVENT = "island-open-translation";
+
+/** 全局翻译快捷键打开岛内的翻译页，不再弹旧翻译窗口。 */
+export function listenIslandOpenTranslation(handler: EventCallback<null>) {
+  return listen<null>(ISLAND_OPEN_TRANSLATION_EVENT, handler);
+}

@@ -3,3 +3,5 @@
 
 pub(crate) mod process;
 pub(crate) mod registry;
+
+pub(crate) mod ole;

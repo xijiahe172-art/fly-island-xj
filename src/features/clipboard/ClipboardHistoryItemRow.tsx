@@ -1,4 +1,4 @@
-import { Check, ClipboardList, Copy, ImageIcon, Pencil, Star, Trash2, X } from "lucide-react";
+import { Check, ClipboardList, Copy, FileText, ImageIcon, Pencil, Star, Trash2, X } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import type { ClipboardHistoryItem } from "./api";
 import "./ClipboardHistoryItemRow.css";
@@ -54,7 +54,11 @@ export function ClipboardHistoryItemRow({
           </span>
         ) : (
           <span className="clipboard-item__text-icon">
-            <ClipboardList size={17} strokeWidth={2.1} />
+            {item.files?.length ? (
+              <FileText size={17} strokeWidth={2.1} />
+            ) : (
+              <ClipboardList size={17} strokeWidth={2.1} />
+            )}
           </span>
         )}
         <span className="clipboard-item__body">

@@ -11,9 +11,21 @@ use crate::{island, settings_window};
 pub(crate) fn build_tray(app: &App) -> tauri::Result<()> {
     let show_item = MenuItem::with_id(app, "show", "Show Island", true, None::<&str>)?;
     let hide_item = MenuItem::with_id(app, "hide", "Hide Island", true, None::<&str>)?;
+    let messages_item = MenuItem::with_id(app, "messages", "Messages", true, None::<&str>)?;
     let settings_item = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
+    let reset_item = MenuItem::with_id(app, "reset-position", "Reset Position", true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&show_item, &hide_item, &settings_item, &quit_item])?;
+    let menu = Menu::with_items(
+        app,
+        &[
+            &show_item,
+            &hide_item,
+            &messages_item,
+            &settings_item,
+            &reset_item,
+            &quit_item,
+        ],
+    )?;
 
     let mut tray = TrayIconBuilder::new()
         .tooltip("fly-island")
@@ -24,7 +36,12 @@ pub(crate) fn build_tray(app: &App) -> tauri::Result<()> {
                 let _ = island::show_island(app);
             }
             "hide" => island::hide_island(app),
+            "messages" => island::request_open_messages(app),
             "settings" => settings_window::open_from_tray(app),
+            "reset-position" => {
+                let _ = island::reset_island_position(app.clone());
+                let _ = island::show_island(app);
+            }
             "quit" => app.exit(0),
             _ => {}
         })

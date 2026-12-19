@@ -1,0 +1,109 @@
+.netease-plugin-section {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-white-a10);
+  font-size: 11px;
+  color: rgba(244, 247, 248, 0.82);
+}
+
+.netease-plugin-section__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.netease-plugin-section__head strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.netease-plugin-section__head span {
+  color: rgba(244, 247, 248, 0.45);
+  font-size: 10px;
+}
+
+.netease-plugin-section__state,
+.netease-plugin-section__hint,
+.netease-plugin-section__license {
+  margin: 0;
+  color: rgba(244, 247, 248, 0.52);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.netease-plugin-section__buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.netease-plugin-section button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.netease-plugin-section__primary,
+.netease-plugin-section__secondary {
+  height: 25px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.netease-plugin-section__primary {
+  color: #172125;
+  background: rgba(240, 244, 245, 0.92);
+}
+
+.netease-plugin-section__secondary {
+  color: rgba(244, 247, 248, 0.9);
+  background: var(--color-white-a10);
+}
+
+.netease-plugin-section__primary:disabled,
+.netease-plugin-section__secondary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.netease-plugin-section__link,
+.netease-plugin-section__path,
+.netease-plugin-section__license button {
+  padding: 0;
+  color: #8ed2ff;
+  background: transparent;
+  border: 0;
+  font-size: 10px;
+}
+
+.netease-plugin-section__feedback {
+  font-size: 10px;
+  line-height: 1.4;
+  color: rgba(244, 247, 248, 0.55);
+}
+
+.netease-plugin-section__feedback--error {
+  color: var(--color-danger);
+}
+
+.netease-plugin-section__inline-action {
+  margin-left: 4px;
+  padding: 0;
+  color: #8ed2ff;
+  background: transparent;
+  border: 0;
+  font-size: 10px;
+  text-decoration: underline;
+}
+
+.netease-plugin-section__license {
+  padding-top: 2px;
+}

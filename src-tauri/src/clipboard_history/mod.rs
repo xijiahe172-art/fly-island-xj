@@ -24,7 +24,10 @@ const MAIN_WINDOW_LABEL: &str = "main";
 
 const DEFAULT_MAX_ITEMS: usize = 30;
 
-const DEFAULT_SHORTCUT: &str = "Ctrl+X";
+const DEFAULT_SHORTCUT: &str = "Ctrl+Shift+W";
+
+// The default before Ctrl+Shift+W; saved settings still holding it migrate to the new default.
+const LEGACY_DEFAULT_SHORTCUT: &str = "Ctrl+X";
 
 const MIN_MAX_ITEMS: usize = 5;
 
@@ -71,8 +74,8 @@ impl ClipboardHistorySettings {
     fn normalized(mut self) -> Self {
         self.max_items = self.max_items.clamp(MIN_MAX_ITEMS, MAX_MAX_ITEMS);
         self.shortcut = parse_shortcut_binding(&self.shortcut)
-            .unwrap_or_else(default_shortcut_binding)
-            .label;
+            .filter(|binding| binding.label != LEGACY_DEFAULT_SHORTCUT)
+            .map_or_else(default_clipboard_shortcut, |binding| binding.label);
         self
     }
 }
@@ -118,6 +121,9 @@ pub struct ClipboardHistoryItem {
     preview: String,
     text: Option<String>,
     image: Option<ClipboardHistoryImage>,
+    /// Files from CF_HDROP. Kept on text captures so the existing kind enum stays compatible.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    files: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

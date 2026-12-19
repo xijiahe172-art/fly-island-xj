@@ -265,10 +265,33 @@ pub(super) fn send_media_key(key: VIRTUAL_KEY) {
 }
 
 pub(super) fn read_media_state(target: Option<&str>) -> Result<MediaState, String> {
-    match request_manager() {
+    if target == Some(super::netease_fallback::SESSION_ID) {
+        let base = read_media_state_without_session()?;
+        return Ok(super::netease_fallback::read_state(base.audio_active, base.audio_peak, base.volume)
+            .unwrap_or(base));
+    }
+    let state = match request_manager() {
         Ok(manager) => read_media_state_from_manager(&manager, target),
         Err(_) => read_media_state_without_session(),
+    }?;
+    let netease_label = |label: &str| {
+        let label = label.to_lowercase();
+        label.contains("cloudmusic") || label.contains("netease") || label.contains("网易云")
+    };
+    if state.sessions.iter().any(|session| netease_label(&session.label)) {
+        return Ok(state);
     }
+    if let Some(fallback) =
+        super::netease_fallback::read_state(state.audio_active, state.audio_peak, state.volume)
+    {
+        if !state.available {
+            return Ok(fallback);
+        }
+        let mut state = state;
+        state.sessions.push(fallback.sessions[0].clone());
+        return Ok(state);
+    }
+    Ok(state)
 }
 
 pub(super) fn read_media_state_from_manager(

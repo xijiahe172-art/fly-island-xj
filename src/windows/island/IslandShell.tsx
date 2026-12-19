@@ -7,6 +7,7 @@ import { latestMessagePreview, type MessageSource } from "../../features/message
 import { MessageSourceIcon } from "../../features/messages/MessageSourceIcon";
 import type { QQMailController } from "../../features/messages/qq-mail/QQMail";
 import type { QQNotificationsController } from "../../features/messages/qq-notifications/QQNotifications";
+import type { TelegramNotificationsController } from "../../features/messages/telegram/useTelegramNotifications";
 import type { WeChatRemindersController } from "../../features/messages/wechat/WeChatReminders";
 import { useTranslation } from "../../i18n";
 import { IslandCollapsedBar } from "./IslandCollapsedBar";
@@ -20,6 +21,7 @@ import "./IslandShell.css";
 type IslandShellProps = {
   qqMail: QQMailController;
   qqNotifications: QQNotificationsController;
+  telegramNotifications: TelegramNotificationsController;
   wechatReminders: WeChatRemindersController;
   onOpenMessages: (source: MessageSource) => void;
   mode: IslandMode;
@@ -36,14 +38,12 @@ type IslandShellProps = {
   collapsedTodoCount: number | null;
   collapsedRunningText: string | null;
   mediaState: MediaState;
+  audioHoldActive: boolean;
   agentVisualState: AgentVisualState;
   agentStatusLabel: string;
   onOpenPage: (page: IslandPage) => void;
   onWindowDragStart: () => void;
   onCollapse: () => void;
-  onResetPosition: () => void;
-  onMinimize: () => void;
-  onOpenTranslator: () => void;
   onOpenSettings: () => void;
   onReveal: () => void;
   onPageChange: (page: IslandPage) => void;
@@ -53,6 +53,7 @@ type IslandShellProps = {
 export function IslandShell({
   qqMail,
   qqNotifications,
+  telegramNotifications,
   wechatReminders,
   onOpenMessages,
   mode,
@@ -69,14 +70,12 @@ export function IslandShell({
   collapsedTodoCount,
   collapsedRunningText,
   mediaState,
+  audioHoldActive,
   agentVisualState,
   agentStatusLabel,
   onOpenPage,
   onWindowDragStart,
   onCollapse,
-  onResetPosition,
-  onMinimize,
-  onOpenTranslator,
   onOpenSettings,
   onReveal,
   onPageChange,
@@ -129,6 +128,7 @@ export function IslandShell({
   const [latestPreviewAt, setLatestPreviewAt] = useState(0);
   const preview = latestMessagePreview([
     qqPreview ? { ...qqPreview, source: "qq", receivedAt: qqNotifications.previewReceivedAt ?? 0 } : null,
+    telegramNotifications.preview ?? null,
     wechatPreviewAt !== null ? { source: "wechat", title: t.messages.wechat, body: t.messages.newReminder, receivedAt: wechatPreviewAt } : null,
     qqMail.preview ? { source: "qqMail", title: qqMail.preview.sender, body: qqMail.preview.subject, receivedAt: qqMail.previewReceivedAt ?? 0 } : null,
   ], latestPreviewAt);
@@ -182,6 +182,7 @@ export function IslandShell({
         <IslandCollapsedBar
           qqMail={qqMail}
           qqNotifications={qqNotifications}
+          telegramNotifications={telegramNotifications}
           wechatReminders={wechatReminders}
           preview={preview}
           page={page}
@@ -194,6 +195,7 @@ export function IslandShell({
           collapsedTodoCount={collapsedTodoCount}
           collapsedRunningText={collapsedRunningText}
           mediaState={mediaState}
+          audioHoldActive={audioHoldActive}
           agentVisualState={agentVisualState}
           agentStatusLabel={agentStatusLabel}
           onOpenPage={onOpenPage}
@@ -210,18 +212,12 @@ export function IslandShell({
           <IslandHeader
             page={page}
             showTitle={showTitle}
-            isDetached={isDetached}
             agentVisualState={agentVisualState}
             agentStatusLabel={agentStatusLabel}
-            qqNotificationCount={qqNotificationCount}
-            wechatPending={wechatPending}
             onPageChange={onPageChange}
+            onOpenMessages={onOpenMessages}
             onCollapse={onCollapse}
             onOpenSettings={onOpenSettings}
-            onOpenMessages={onOpenMessages}
-            onOpenTranslator={onOpenTranslator}
-            onResetPosition={onResetPosition}
-            onMinimize={onMinimize}
           />
           <div className="island__content">{children}</div>
         </div>
@@ -250,4 +246,3 @@ export function IslandShell({
     </section>
   );
 }
-

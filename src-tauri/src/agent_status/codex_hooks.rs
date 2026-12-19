@@ -2,7 +2,7 @@
 
 use std::{fs, path::Path};
 
-use super::{write_text_file, FOCUSD_AGENT_HOOK_SIGNATURE};
+use super::{write_text_file, AGENT_APPROVAL_SCRIPT_FILE_NAME, FOCUSD_AGENT_HOOK_SIGNATURE};
 
 pub(super) const FOCUSD_AGENT_HOOK_BLOCK_BEGIN: &str = "# BEGIN FocuSD Agent Status Hooks";
 pub(super) const FOCUSD_AGENT_HOOK_BLOCK_END: &str = "# END FocuSD Agent Status Hooks";
@@ -11,10 +11,11 @@ pub(super) fn install_codex_status_hooks(
     config_path: &Path,
     running_script_path: &Path,
     status_script_path: &Path,
+    install_approval: bool,
 ) -> Result<(), String> {
     let content = fs::read_to_string(config_path).unwrap_or_default();
     let content = remove_managed_codex_hook_block(&content);
-    let block = build_codex_hook_block(running_script_path, status_script_path);
+    let block = build_codex_hook_block(running_script_path, status_script_path, install_approval);
     let mut next_content = content.trim_end().to_string();
     if !next_content.is_empty() {
         next_content.push_str("\n\n");
@@ -27,9 +28,31 @@ pub(super) fn install_codex_status_hooks(
 pub(super) fn build_codex_hook_block(
     running_script_path: &Path,
     status_script_path: &Path,
+    install_approval: bool,
 ) -> String {
     let submit_command = agent_running_command(running_script_path, "codex");
     let stop_command = agent_status_command(status_script_path, "codex", "completed");
+    let approval_command = format!(
+        "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"{}\"",
+        status_script_path
+            .with_file_name(AGENT_APPROVAL_SCRIPT_FILE_NAME)
+            .to_string_lossy()
+    );
+    let approval_block = if install_approval {
+        format!(
+            r#"
+[[hooks.PermissionRequest]]
+[[hooks.PermissionRequest.hooks]]
+type = "command"
+command = {approval_command}
+command_windows = {approval_command}
+timeout = 150
+"#,
+            approval_command = toml_basic_string(&approval_command)
+        )
+    } else {
+        String::new()
+    };
 
     format!(
         r#"{begin}
@@ -50,11 +73,13 @@ command_windows = {stop_command}
 timeout = 5
 statusMessage = "Updating FocuSD agent status"
 
+{approval_block}
 {end}"#,
         begin = FOCUSD_AGENT_HOOK_BLOCK_BEGIN,
         end = FOCUSD_AGENT_HOOK_BLOCK_END,
         submit_command = toml_basic_string(&submit_command),
         stop_command = toml_basic_string(&stop_command),
+        approval_block = approval_block,
     )
 }
 

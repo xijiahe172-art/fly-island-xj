@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Archive, ClipboardList, Columns2, NotebookPen, Plus } from "lucide-react";
+import { Archive, ArrowLeft, ClipboardList, Columns2, NotebookPen, Plus } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { ArchiveBrowser } from "./ArchiveBrowser";
 import { TODO_SCROLL_START_ROWS } from "./layout";
@@ -7,6 +7,7 @@ import { TodoListItem } from "./TodoListItem";
 import { TodoNotebookSpine } from "./TodoNotebookSpine";
 import type { ArchiveLayout, SaveState, TodoArchive, TodoItem, TodoPageMode } from "./types";
 import "./TodoNotebook.css";
+import "./TodoDarkTheme.css";
 
 export function TodoNotebook({
   todos,
@@ -216,6 +217,17 @@ export function TodoNotebook({
 
       <div className="todo-notebook__topline">
         <div className="todo-notebook__title-group">
+          {!isTodayMode && (
+            <button
+              className="todo-page-toggle todo-page-toggle--back"
+              type="button"
+              title={t.notebook.backToToday}
+              aria-label={t.notebook.backToToday}
+              onClick={onShowToday}
+            >
+              <ArrowLeft size={14} strokeWidth={2.3} />
+            </button>
+          )}
           <span className="todo-notebook__tab">
             {isDailyMode ? (
               <NotebookPen size={15} strokeWidth={2.1} />

@@ -1,46 +1,46 @@
-import { Bell, CircleDot, Languages, Minus, RotateCcw } from "lucide-react";
+import {
+  Bot,
+  BatteryMedium,
+  Bell,
+  CalendarDays,
+  CircleDot,
+  Clipboard,
+  FolderInput,
+  Languages,
+  Link2,
+  ListChecks,
+  Music2,
+  Settings,
+} from "lucide-react";
 import type { AgentVisualState } from "../../features/agent-status/status";
-import type { MessageSource } from "../../features/messages/messagePreview";
 import { useTranslation } from "../../i18n";
 import type { IslandPage } from "./types";
+import type { MessageSource } from "../../features/messages/messagePreview";
 import "./IslandHeader.css";
 
 type IslandHeaderProps = {
   page: IslandPage;
   showTitle: boolean;
-  isDetached: boolean;
   agentVisualState: AgentVisualState;
   agentStatusLabel: string;
-  qqNotificationCount: number;
-  wechatPending: boolean;
   onPageChange: (page: IslandPage) => void;
+  onOpenMessages: (source: MessageSource) => void;
   onCollapse: () => void;
   onOpenSettings: () => void;
-  onOpenMessages: (source: MessageSource) => void;
-  onOpenTranslator: () => void;
-  onResetPosition: () => void;
-  onMinimize: () => void;
 };
 
 /** Header of the expanded island: agent status, page dots, collapse target and window actions. */
 export function IslandHeader({
   page,
   showTitle,
-  isDetached,
   agentVisualState,
   agentStatusLabel,
-  qqNotificationCount,
-  wechatPending,
   onPageChange,
+  onOpenMessages,
   onCollapse,
   onOpenSettings,
-  onOpenMessages,
-  onOpenTranslator,
-  onResetPosition,
-  onMinimize,
 }: IslandHeaderProps) {
   const t = useTranslation();
-  const messageBadgeLabel = t.messages.badge(qqNotificationCount, wechatPending);
   const agentStatusIconClassName = [
     "island__agent-status-icon",
     `island__agent-status-icon--${agentVisualState}`,
@@ -73,7 +73,9 @@ export function IslandHeader({
             event.stopPropagation();
             onPageChange("todo");
           }}
-        />
+        >
+          <ListChecks size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
         <button
           className={`dot-button dot-button--clipboard ${
             page === "clipboard" ? "dot-button--active" : ""
@@ -85,7 +87,9 @@ export function IslandHeader({
             event.stopPropagation();
             onPageChange("clipboard");
           }}
-        />
+        >
+          <Clipboard size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
         <button
           className={`dot-button dot-button--dsh ${
             page === "dsh" ? "dot-button--active" : ""
@@ -97,7 +101,65 @@ export function IslandHeader({
             event.stopPropagation();
             onPageChange("dsh");
           }}
-        />
+        >
+          <Bot size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <button
+          className={`dot-button dot-button--quick-links ${
+            page === "quickLinks" ? "dot-button--active" : ""
+          }`}
+          type="button"
+          title={t.quickLinks.panelTitle}
+          aria-label={t.quickLinks.panelTitle}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPageChange("quickLinks");
+          }}
+        >
+          <Link2 size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <button
+          className={`dot-button dot-button--shelf ${
+            page === "shelf" ? "dot-button--active" : ""
+          }`}
+          type="button"
+          title={t.fileShelf.title}
+          aria-label={t.fileShelf.title}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPageChange("shelf");
+          }}
+        >
+          <FolderInput size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <button
+          className={`dot-button dot-button--translation ${
+            page === "translation" ? "dot-button--active" : ""
+          }`}
+          type="button"
+          title={t.translator.title}
+          aria-label={t.translator.title}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPageChange("translation");
+          }}
+        >
+          <Languages size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <button
+          className={`dot-button dot-button--calendar ${
+            page === "calendar" ? "dot-button--active" : ""
+          }`}
+          type="button"
+          title={t.calendar.title}
+          aria-label={t.calendar.title}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPageChange("calendar");
+          }}
+        >
+          <CalendarDays size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
         <button
           className={`dot-button dot-button--music ${
             page === "music" ? "dot-button--active" : ""
@@ -109,7 +171,35 @@ export function IslandHeader({
             event.stopPropagation();
             onPageChange("music");
           }}
-        />
+        >
+          <Music2 size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <button
+          className={`dot-button dot-button--battery ${
+            page === "battery" ? "dot-button--active" : ""
+          }`}
+          type="button"
+          title={t.battery.title}
+          aria-label={t.battery.title}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPageChange("battery");
+          }}
+        >
+          <BatteryMedium size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <button
+          className={`dot-button dot-button--messages ${page === "qq" ? "dot-button--active" : ""}`}
+          type="button"
+          title={t.messages.title}
+          aria-label={t.messages.title}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenMessages("telegram");
+          }}
+        >
+          <Bell size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
         <button
           className="dot-button dot-button--layout"
           type="button"
@@ -119,7 +209,9 @@ export function IslandHeader({
             event.stopPropagation();
             onOpenSettings();
           }}
-        />
+        >
+          <Settings size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
       </div>
 
       <button
@@ -129,51 +221,6 @@ export function IslandHeader({
         data-window-drag="false"
         onClick={onCollapse}
       />
-
-      <div className="window-actions">
-        <button className={`icon-button island-message-button${page === "qq" ? " island-message-button--active" : ""}`} type="button" aria-label={t.messages.label(messageBadgeLabel)} aria-pressed={page === "qq"} title={t.messages.title} onClick={() => onOpenMessages(wechatPending ? "wechat" : "qq")}>
-          <Bell size={17} strokeWidth={1.8} />
-          {(qqNotificationCount > 0 || wechatPending) && <span className="island-message-button__dot" aria-hidden="true" />}
-        </button>
-        <button
-          className="icon-button island-translate-button"
-          type="button"
-          title={`${t.translator.title} (Alt+C)`}
-          aria-label={t.translator.title}
-          onClick={(event) => {
-            event.stopPropagation();
-            onOpenTranslator();
-          }}
-        >
-          <Languages size={18} strokeWidth={1.9} aria-hidden="true" />
-        </button>
-        <button
-          className={`icon-button island-reset-button${
-            isDetached ? " island-reset-button--available" : ""
-          }`}
-          type="button"
-          title={t.island.resetPositionLabel}
-          aria-label={t.island.resetPositionLabel}
-          onClick={(event) => {
-            event.stopPropagation();
-            onResetPosition();
-          }}
-        >
-          <RotateCcw size={16} strokeWidth={2} aria-hidden="true" />
-        </button>
-        <button
-          className="icon-button"
-          type="button"
-          title={t.island.minimizeToTray}
-          aria-label={t.island.minimizeToTray}
-          onClick={(event) => {
-            event.stopPropagation();
-            onMinimize();
-          }}
-        >
-          <Minus size={18} strokeWidth={2.2} />
-        </button>
-      </div>
     </header>
   );
 }

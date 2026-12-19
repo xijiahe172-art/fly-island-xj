@@ -5,6 +5,7 @@ import type { MediaState } from "./api";
 import { AUDIO_SOURCE_LABELS, BRAND_ICONS, resolveAudioSource } from "./AudioSourceBadge";
 import { DouyinArtwork } from "./DouyinArtwork";
 import { MediaWaveform } from "./MediaWaveform";
+import { NeteasePluginSection } from "./NeteasePluginSection";
 import type { KnownMediaSource } from "./storage";
 import "./MusicPlayerPanel.css";
 
@@ -221,6 +222,7 @@ export function MusicPlayerPanel({
               })}
             </div>
           )}
+          <NeteasePluginSection />
         </>
       ) : (
         <div className="music-player__body">

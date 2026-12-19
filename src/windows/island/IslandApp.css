@@ -4,6 +4,23 @@
   -webkit-font-smoothing: none;
 }
 
+/* Flat neutral gray for every page surface; removes the top-left glow from the
+   shared panel gradient while leaving cards, borders and controls unchanged. */
+.island--expanded:not(.island--appearance-liquidGlass) {
+  background: #1c1c1e;
+}
+
+.todo-calendar-panel,
+.music-player,
+.clipboard-panel,
+.translation-panel,
+.file-shelf-panel,
+.battery-panel,
+.agent-page,
+.quick-links-island {
+  background: #1c1c1e;
+}
+
 .stage--font-pixel .todo-form input,
 .stage--font-pixel textarea,
 .stage--font-pixel .todo-title,
@@ -256,3 +273,4 @@
     transition: none;
   }
 }
+

@@ -128,6 +128,21 @@ export function TodoListItem({
       ) : (
         <span className="todo-title">{todo.title}</span>
       )}
+      {!isTodayMode && (
+        <span className="todo-review-meta">
+          <span
+            className={[
+              "todo-review-meta__state",
+              todo.completed ? "todo-review-meta__state--done" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {todo.completed ? t.todo.done : t.todo.undone}
+          </span>
+          <span className="todo-review-meta__time">{formatElapsed(elapsedMs)}</span>
+        </span>
+      )}
       {isTodayMode && (
         <div className="todo-actions">
           {isUpdateTodo(todo) ? <UpdateTodoAction /> : <button
@@ -146,6 +161,18 @@ export function TodoListItem({
             <Play size={13} strokeWidth={2.4} />
             <span>{isActive ? t.todo.stop : t.todo.start}</span>
           </button>}
+          {!isUpdateTodo(todo) && !todo.completed && (
+            <button
+              className="todo-finish"
+              type="button"
+              title={t.todo.complete}
+              aria-label={t.todo.actionOnTask(t.todo.complete, todo.title)}
+              onClick={() => onToggle(todo.id)}
+            >
+              <Check size={13} strokeWidth={2.8} />
+              <span>{t.todo.complete}</span>
+            </button>
+          )}
           {!isUpdateTodo(todo) && !todo.completed && (
             <button
               className={["todo-pin", isPinned ? "todo-pin--active" : ""]

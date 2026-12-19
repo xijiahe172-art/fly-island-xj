@@ -9,7 +9,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 use super::audio::{read_system_audio_peak, set_master_volume, AUDIO_ACTIVE_THRESHOLD};
 use super::session::*;
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct MediaSessionInfo {
     pub(super) id: String,
@@ -81,6 +81,13 @@ pub(crate) fn run_command(
     target: Option<String>,
 ) -> Result<MediaState, String> {
     on_media_thread(move || {
+        if target.as_deref() == Some(super::netease_fallback::SESSION_ID) {
+            if let Some(key_command) = command.as_media_key() {
+                send_media_key(key_command);
+                thread::sleep(Duration::from_millis(80));
+            }
+            return read_media_state(target.as_deref());
+        }
         // When a source is explicitly selected, operate only on it: never fall
         // back to another session or to global media keys, which could control
         // an unexpected player.

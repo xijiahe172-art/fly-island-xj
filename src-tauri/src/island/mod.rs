@@ -220,3 +220,19 @@ pub(crate) fn hide_island(app: &AppHandle) {
         let _ = window.hide();
     }
 }
+
+pub(crate) fn request_open_messages(app: &AppHandle) {
+    if show_island(app).is_ok() {
+        if let Ok(window) = main_window(app) {
+            let _ = window.emit("island-open-messages", ());
+        }
+    }
+}
+
+pub(crate) fn request_open_translation(app: &AppHandle) {
+    if show_island(app).is_ok() {
+        if let Ok(window) = main_window(app) {
+            let _ = window.emit("island-open-translation", ());
+        }
+    }
+}

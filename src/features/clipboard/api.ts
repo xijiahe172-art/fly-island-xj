@@ -30,6 +30,7 @@ export type ClipboardHistoryItem = {
   preview: string;
   text?: string;
   image?: ClipboardHistoryImage;
+  files?: string[];
 };
 
 export type ClipboardHistorySnapshot = {

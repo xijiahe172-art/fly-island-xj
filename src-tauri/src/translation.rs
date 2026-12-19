@@ -356,7 +356,7 @@ unsafe extern "system" fn hotkey_window_proc(
 ) -> LRESULT {
     if message == WM_HOTKEY && wparam.0 == HOTKEY_ID as usize {
         if let Some(app) = APP.get() {
-            let _ = toggle_translation_window(app.clone());
+            crate::island::request_open_translation(app);
         }
         return LRESULT(0);
     }
