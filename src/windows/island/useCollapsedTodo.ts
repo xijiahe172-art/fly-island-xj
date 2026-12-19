@@ -4,9 +4,11 @@ import { formatElapsed } from "../../utils/duration";
 import type { IslandSettings } from "../../features/appearance/types";
 import type { TodoItem } from "../../features/todos/types";
 import { useTranslation } from "../../i18n";
-import { getCollapsedIslandWidth } from "./layout";
-
-const MAX_TASK_TITLE_CHARS = 22;
+import {
+  getCollapsedIslandWidth,
+  MAX_MESSAGE_COLLAPSED_ISLAND_WIDTH,
+  MIN_MESSAGE_COLLAPSED_ISLAND_WIDTH,
+} from "./layout";
 /**
  * What the collapsed island shows for todos: the active (or rotating) todo
  * title, otherwise the pending count, and the width that text needs.
@@ -16,6 +18,7 @@ export function useCollapsedTodo(
   activeTodoId: string | null,
   settings: IslandSettings,
   _isRotationPaused: boolean,
+  hasMessagePreview = false,
 ) {
   const t = useTranslation();
   const pendingTodoIds = useMemo(
@@ -48,7 +51,7 @@ export function useCollapsedTodo(
     return () => window.clearInterval(timer);
   }, [runningTodo]);
   const collapsedRunningText = runningTodo
-    ? t.island.solving(formatElapsed(runningTick - (runningTodo.startedAt ?? 0) + (runningTodo.spentMs ?? 0)))
+    ? formatElapsed(runningTick - (runningTodo.startedAt ?? 0) + (runningTodo.spentMs ?? 0))
     : null;
   const collapsedTaskTitle = useMemo(() => {
     const activeTodo = todos.find(
@@ -56,10 +59,7 @@ export function useCollapsedTodo(
     );
     const title = activeTodo?.title?.trim();
     if (!title) return null;
-    // 固定字符上限，超出用三个点收尾；宽度估算也用截断后的文本
-    return title.length > MAX_TASK_TITLE_CHARS
-      ? `${title.slice(0, MAX_TASK_TITLE_CHARS)}...`
-      : title;
+    return title;
   }, [displayedTodoId, todos]);
   const collapsedTodoCount = settings.showIdleTodoCount
     ? todos.filter((todo) => !todo.completed).length
@@ -77,8 +77,10 @@ export function useCollapsedTodo(
       ? text ? `习嘉禾 · ${text}` : "习嘉禾"
       : text;
     // 品牌名实际渲染宽度略大于 units 估算值，补一点余量避免文字被窗口右缘裁掉。
-    return getCollapsedIslandWidth(label) + (settings.showTitle ? 28 : 0);
-  }, [collapsedRunningText, collapsedTaskTitle, collapsedTodoCount, settings.showCollapsedText, settings.showTitle, t]);
+    const minWidth = hasMessagePreview ? MIN_MESSAGE_COLLAPSED_ISLAND_WIDTH : undefined;
+    const maxWidth = hasMessagePreview ? MAX_MESSAGE_COLLAPSED_ISLAND_WIDTH : undefined;
+    return getCollapsedIslandWidth(label, minWidth, maxWidth) + (settings.showTitle ? 28 : 0);
+  }, [collapsedRunningText, collapsedTaskTitle, collapsedTodoCount, hasMessagePreview, settings.showCollapsedText, settings.showTitle, t]);
 
   return { collapsedTaskTitle, collapsedTodoCount, collapsedRunningText, collapsedIslandWidth };
 }

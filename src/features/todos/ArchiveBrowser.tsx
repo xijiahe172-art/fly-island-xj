@@ -5,6 +5,13 @@ import { formatElapsed } from "../../utils/duration";
 import type { ArchiveLayout, TodoArchive, TodoItem } from "./types";
 import "./ArchiveBrowser.css";
 
+function formatClock(timestamp: number) {
+  if (!timestamp) {
+    return "--:--";
+  }
+  const date = new Date(timestamp);
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
 function summarize(todos: TodoItem[]) {
   let done = 0;
   let spent = 0;
@@ -126,7 +133,7 @@ export function ArchiveBrowser({
                 </span>
               </strong>
               <span className="archive-card__stats">
-                {t.archive.cardStats(stats.done, stats.created, formatElapsed(stats.spent))}
+                {t.archive.savedAt(formatClock(archive.savedAt))} · {t.archive.cardStats(stats.done, stats.created, formatElapsed(stats.spent))}
               </span>
               <span className="archive-card__preview">
                 {previewTodos.length > 0 ? (

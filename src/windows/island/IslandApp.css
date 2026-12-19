@@ -4,6 +4,23 @@
   -webkit-font-smoothing: none;
 }
 
+/* Flat neutral gray for every page surface; removes the top-left glow from the
+   shared panel gradient while leaving cards, borders and controls unchanged. */
+.island--expanded:not(.island--appearance-liquidGlass) {
+  background: #1c1c1e;
+}
+
+.todo-calendar-panel,
+.music-player,
+.clipboard-panel,
+.translation-panel,
+.file-shelf-panel,
+.battery-panel,
+.agent-page,
+.quick-links-island {
+  background: #1c1c1e;
+}
+
 .stage--font-pixel .todo-form input,
 .stage--font-pixel textarea,
 .stage--font-pixel .todo-title,
@@ -255,4 +272,257 @@
     animation: none;
     transition: none;
   }
+}
+
+/* Todo uses the same neutral gray/light-text palette as every other page. */
+.island--todo .todo-notebook {
+  --color-ink: #f4f2ee;
+  --color-ink-muted: rgba(248, 246, 240, 0.56);
+  --todo-background-color: #1c1c1e;
+  color: var(--color-ink);
+  background: #1c1c1e;
+  background-size: auto;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.island--todo .todo-notebook::before {
+  display: none;
+}
+
+.island--todo .todo-notebook__tab {
+  color: #f4f2ee;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.island--todo .todo-page-toggle,
+.island--todo .archive-layout-toggle {
+  color: var(--color-ink-muted);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.island--todo .todo-page-toggle:hover,
+.island--todo .todo-page-toggle--active,
+.island--todo .archive-layout-toggle button:hover,
+.island--todo .archive-layout-toggle .archive-layout-toggle--active {
+  color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.island--todo .todo-form {
+  color: #ff9aa9;
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+.island--todo .todo-form input {
+  color: var(--color-ink);
+}
+
+.island--todo .todo-form input::placeholder {
+  color: rgba(248, 246, 240, 0.36);
+}
+
+.island--todo .todo-form:focus-within {
+  border-color: rgba(116, 214, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(116, 214, 255, 0.12);
+}
+
+.island--todo .todo-list {
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.island--todo .todo-list::-webkit-scrollbar-thumb,
+.island--todo .daily-note::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.island--todo .todo-item {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.island--todo .todo-item--active {
+  background: rgba(116, 214, 255, 0.12);
+  border-color: rgba(116, 214, 255, 0.28);
+}
+
+.island--todo .todo-check {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.island--todo .todo-check[aria-pressed="true"] {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.island--todo .todo-title-input {
+  color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.island--todo .todo-start {
+  color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.island--todo .todo-start:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.island--todo .todo-start--active {
+  color: #fff;
+  background: #c74444;
+}
+
+.island--todo .todo-start--active:hover {
+  background: #a83232;
+}
+
+.island--todo .todo-delete {
+  color: rgba(248, 246, 240, 0.52);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.island--todo .todo-delete:hover {
+  color: #ff9aa9;
+  background: rgba(255, 120, 130, 0.13);
+}
+
+.island--todo .todo-drag-handle {
+  color: rgba(248, 246, 240, 0.42);
+}
+
+.island--todo .todo-drag-handle:hover {
+  color: rgba(248, 246, 240, 0.84);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.island--todo .todo-pin {
+  color: rgba(248, 246, 240, 0.48);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.island--todo .todo-pin:hover {
+  color: #ffd38a;
+  background: rgba(214, 158, 74, 0.18);
+}
+
+.island--todo .todo-pin--active {
+  color: #ffd38a;
+  background: rgba(214, 158, 74, 0.24);
+}
+
+.island--todo .todo-timer {
+  color: rgba(248, 246, 240, 0.62);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.island--todo .todo-timer--running {
+  color: #ffb199;
+  background: rgba(212, 112, 78, 0.18);
+}
+
+.island--todo .todo-review-meta__state {
+  color: #ff9aa9;
+  background: rgba(255, 120, 130, 0.13);
+}
+
+.island--todo .todo-review-meta__state--done {
+  color: #8ce3b0;
+  background: rgba(134, 223, 176, 0.13);
+}
+
+.island--todo .todo-review-meta__time {
+  color: rgba(248, 246, 240, 0.72);
+}
+
+.island--todo .daily-note {
+  color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.island--todo .daily-note::placeholder {
+  color: rgba(248, 246, 240, 0.36);
+}
+
+.island--todo .daily-note:focus {
+  border-color: rgba(116, 214, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(116, 214, 255, 0.12);
+}
+
+.island--todo .todo-empty {
+  color: rgba(248, 246, 240, 0.44);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.island--todo .archive-card {
+  color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.island--todo .archive-card:hover {
+  border-color: rgba(255, 255, 255, 0.23);
+}
+
+.island--todo .archive-card__preview {
+  color: rgba(248, 246, 240, 0.6);
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.island--todo .archive-card__todo-mark {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.island--todo .archive-card__todo-mark--done {
+  background: #6ea6df;
+  border-color: #6ea6df;
+}
+
+.island--todo .archive-card__empty {
+  color: rgba(248, 246, 240, 0.4);
+}
+
+.island--todo .archive-timeline__item {
+  color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.island--todo .archive-timeline__item:hover {
+  border-color: rgba(255, 255, 255, 0.23);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.island--todo .archive-timeline__item::before {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.island--todo .archive-summary {
+  color: rgba(248, 246, 240, 0.58);
+}
+
+.island--todo .archive-summary__item {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.island--todo .archive-card__stats,
+.island--todo .archive-timeline__stats,
+.island--todo .archive-card__saved {
+  color: rgba(248, 246, 240, 0.45);
+}
+
+.island--todo .todo-notebook__tab svg {
+  color: inherit;
 }

@@ -7,7 +7,7 @@
   /* 波形按钮是绝对定位的 <button>，盒子盖住了这块空白，层级不够会被它抢走鼠标事件 */
   z-index: 3;
   top: 50%;
-  left: var(--audio-badge-left, calc(58% - 16.75px)); /* 运行时实测的空隙中点 */
+  left: 52.7%; /* 运行时实测的空隙中点 */
   display: inline-grid;
   place-items: center;
   transform: translateY(-50%) scale(0.86);

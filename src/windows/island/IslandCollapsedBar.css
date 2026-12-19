@@ -191,12 +191,43 @@
 .island__running {
   min-width: 0;
   flex: 0 0 auto;
+  margin-left: -4px;
   white-space: nowrap;
   overflow: hidden;
   color: var(--task-text-color);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
   text-overflow: ellipsis;
+}
+/* 有音频时压缩文字层宽度，给图标和波形留出右侧空间
+   （文字层是绝对定位的，改按钮 padding 不起作用） */
+.island__collapsed[data-audio="on"] .island__summary {
+  margin-right: 54%;
+}
+
+/* Audio-only collapsed capsule: pulse + a short wave, no text or app badge. */
+.island__collapsed[data-audio-compact="on"] {
+  padding: 0 14px;
+  gap: 0;
+}
+
+.island__collapsed[data-audio-compact="on"] .island__open-button {
+  flex: 0 0 auto;
+  width: auto;
+  gap: 0;
+}
+
+.island__collapsed[data-audio-compact="on"] .island__summary {
+  display: none;
+}
+
+.island__collapsed[data-audio-compact="on"] .music-wave-button {
+  left: 38px;
+  right: 14px;
+  gap: 4px;
+  mask-image: linear-gradient(to right, transparent 0 25%, #000 25%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0 25%, #000 25%);
 }

@@ -159,6 +159,50 @@ pub(super) fn claude_code_hook_entry(command: &str, args: Vec<String>, timeout: 
     })
 }
 
+pub(super) fn install_claude_code_approval_hook(
+    config_path: &Path,
+    url: &str,
+    token: &str,
+) -> Result<(), String> {
+    let mut config = match fs::read_to_string(config_path) {
+        Ok(content) if !content.trim().is_empty() => serde_json::from_str::<Value>(&content)
+            .map_err(|error| format!("Failed to parse Claude Code settings.json: {error}"))?,
+        _ => json!({}),
+    };
+    let Some(root) = config.as_object_mut() else {
+        return Err("Claude Code settings.json must contain a JSON object.".to_string());
+    };
+    let hooks = root
+        .entry("hooks")
+        .or_insert_with(|| Value::Object(Map::new()));
+    if !hooks.is_object() {
+        *hooks = Value::Object(Map::new());
+    }
+    let hooks = hooks
+        .as_object_mut()
+        .ok_or_else(|| "Failed to prepare Claude Code hooks object.".to_string())?;
+    let mut entries = hooks
+        .remove("PermissionRequest")
+        .and_then(|value| value.as_array().cloned())
+        .unwrap_or_default();
+    entries.retain(|entry| !value_contains_focusd_hook_signature(entry));
+    entries.push(json!({
+        "hooks": [{
+            "type": "http",
+            "url": url,
+            "headers": {
+                "Authorization": format!("Bearer {token}"),
+                "X-Fly-Island-Hook": format!("{FOCUSD_AGENT_HOOK_SIGNATURE}approval")
+            },
+            "timeout": 150
+        }]
+    }));
+    hooks.insert("PermissionRequest".to_string(), Value::Array(entries));
+    let json = serde_json::to_string_pretty(&config)
+        .map_err(|error| format!("Failed to serialize Claude Code settings.json: {error}"))?;
+    write_text_file(config_path, &json)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

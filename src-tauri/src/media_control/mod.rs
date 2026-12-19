@@ -1,6 +1,7 @@
 //! Windows media sessions (SMTC) and the system audio endpoint behind the music page.
 
 mod audio;
+mod netease_fallback;
 mod service;
 mod session;
 

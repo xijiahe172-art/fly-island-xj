@@ -44,8 +44,48 @@ export function useTodos({
       onMissingSaveDirectory,
     });
 
-  const showArchive = useCallback(() => {
-    setTodoPageMode("archive");
+  // 当天的档案跟着走：勾完成/计时结算后，同一天的档案同步更新，
+  // 否则回顾页会显示保存那一刻的旧状态。
+  useEffect(() => {
+    const todayArchive = archives.find(
+      (archive) => archive.date === currentTodoDate,
+    );
+    if (!todayArchive) {
+      return;
+    }
+
+    const sameLength = todayArchive.todos.length === persistedTodos.length;
+    const unchanged =
+      sameLength &&
+      todayArchive.todos.every((stored, index) => {
+        const live = persistedTodos[index];
+        return (
+          stored.id === live.id &&
+          stored.title === live.title &&
+          stored.completed === live.completed &&
+          (stored.spentMs ?? 0) === (live.spentMs ?? 0)
+        );
+      });
+    if (unchanged) {
+      return;
+    }
+
+    upsertArchive(
+      currentTodoDate,
+      persistedTodos,
+      dailyNote,
+      todayArchive.savedToDisk,
+      todayArchive.filePath,
+    );
+  }, [
+    archives,
+    currentTodoDate,
+    dailyNote,
+    persistedTodos,
+    upsertArchive,
+  ]);
+
+  const showArchive = useCallback(() => {    setTodoPageMode("archive");
     setSelectedArchiveDate(null);
     setDraftTodo("");
   }, [setDraftTodo]);

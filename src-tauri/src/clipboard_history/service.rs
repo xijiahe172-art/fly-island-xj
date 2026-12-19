@@ -52,6 +52,10 @@ pub(super) enum ClipboardCapture {
         height: usize,
         rgba: Vec<u8>,
     },
+    Files {
+        hash: String,
+        paths: Vec<String>,
+    },
 }
 
 impl ClipboardHistoryService {
@@ -89,11 +93,18 @@ impl ClipboardHistoryService {
 
         match item.kind {
             ClipboardHistoryItemKind::Text => {
-                let text = item
-                    .text
-                    .clone()
-                    .ok_or_else(|| "Clipboard text item has no text.".to_string())?;
-                write_clipboard_text(&text)?;
+                let files = item.files.as_deref().filter(|files| {
+                    !files.is_empty() && files.iter().all(|path| std::path::Path::new(path).exists())
+                });
+                if let Some(files) = files {
+                    write_clipboard_files(files)?;
+                } else {
+                    let text = item
+                        .text
+                        .clone()
+                        .ok_or_else(|| "Clipboard text item has no text.".to_string())?;
+                    write_clipboard_text(&text)?;
+                }
             }
             ClipboardHistoryItemKind::Image => {
                 let image = item
@@ -261,6 +272,20 @@ impl ClipboardHistoryService {
                 preview,
                 text: Some(text),
                 image: None,
+                files: None,
+            },
+            ClipboardCapture::Files { hash, paths } => ClipboardHistoryItem {
+                id: create_item_id(now, &hash),
+                kind: ClipboardHistoryItemKind::Text,
+                hash,
+                created_at: now,
+                copied_at: now,
+                favorite: false,
+                note: String::new(),
+                preview: files_preview(&paths),
+                text: Some(paths.join("\n")),
+                image: None,
+                files: Some(paths),
             },
             ClipboardCapture::Image {
                 hash,
@@ -280,6 +305,7 @@ impl ClipboardHistoryService {
                     preview: format!("{width} x {height} image"),
                     text: None,
                     image: Some(image),
+                    files: None,
                 }
             }
         };
@@ -390,7 +416,7 @@ impl ClipboardHistoryService {
 impl ClipboardCapture {
     pub(super) fn hash(&self) -> &str {
         match self {
-            Self::Text { hash, .. } | Self::Image { hash, .. } => hash,
+            Self::Text { hash, .. } | Self::Image { hash, .. } | Self::Files { hash, .. } => hash,
         }
     }
 }
@@ -399,6 +425,18 @@ pub(super) fn read_clipboard_capture(
     capture_images: bool,
 ) -> Result<Option<ClipboardCapture>, String> {
     let mut clipboard = Clipboard::new().map_err(|error| error.to_string())?;
+
+    if let Ok(files) = clipboard.get().file_list() {
+        let paths: Vec<String> = files
+            .iter()
+            .map(|path| path.to_string_lossy().to_string())
+            .filter(|path| !path.is_empty())
+            .collect();
+        if !paths.is_empty() {
+            let hash = hash_file_paths(&paths);
+            return Ok(Some(ClipboardCapture::Files { hash, paths }));
+        }
+    }
 
     if let Ok(text) = clipboard.get_text() {
         if !text.trim().is_empty() {
@@ -438,6 +476,33 @@ pub(super) fn write_clipboard_text(text: &str) -> Result<(), String> {
             .set_text(text.to_owned())
             .map_err(|error| format!("Failed to set clipboard text: {error}"))
     })
+}
+
+pub(super) fn write_clipboard_files(paths: &[String]) -> Result<(), String> {
+    let paths: Vec<std::path::PathBuf> = paths.iter().map(std::path::PathBuf::from).collect();
+    retry_clipboard_write("set clipboard files", || {
+        Clipboard::new()
+            .map_err(|error| format!("Failed to open clipboard: {error}"))?
+            .set()
+            .file_list(&paths)
+            .map_err(|error| format!("Failed to set clipboard files: {error}"))
+    })
+}
+
+pub(super) fn hash_file_paths(paths: &[String]) -> String {
+    hash_bytes([b"files:", paths.join("\r\n").as_bytes()].concat().as_slice())
+}
+
+pub(super) fn files_preview(paths: &[String]) -> String {
+    let names: Vec<String> = paths
+        .iter()
+        .map(|path| {
+            std::path::Path::new(path)
+                .file_name()
+                .map_or_else(|| path.clone(), |name| name.to_string_lossy().to_string())
+        })
+        .collect();
+    preview_text(&names.join(", "))
 }
 
 pub(super) fn write_clipboard_image(

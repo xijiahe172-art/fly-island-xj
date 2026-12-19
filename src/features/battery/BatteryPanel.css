@@ -1,0 +1,164 @@
+.battery-panel {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  overflow: hidden;
+  scrollbar-width: none;
+  color: var(--color-text);
+  background:
+    radial-gradient(ellipse at 18% 0%, var(--color-white-a12), transparent 36%),
+    linear-gradient(145deg, var(--color-white-a09), rgba(255, 255, 255, 0.018)),
+    rgba(18, 21, 25, 0.88);
+  box-shadow:
+    0 16px 32px rgba(0, 0, 0, 0.24),
+    inset 0 0 0 1px var(--color-white-a09);
+}
+
+.battery-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.battery-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(248, 246, 240, 0.56);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.battery-panel__head button {
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: rgba(248, 246, 240, 0.72);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.battery-panel__head button:hover {
+  color: #fff;
+  background: var(--color-white-a10);
+}
+
+.battery-panel__laptop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--color-white-a10);
+  border-radius: 14px;
+}
+
+.battery-panel__glyph {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  color: #a5e887;
+  background: rgba(165, 232, 135, 0.1);
+  border-radius: 14px;
+}
+
+.battery-panel__copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.battery-panel__copy strong {
+  color: rgba(248, 246, 240, 0.74);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.battery-panel__percent-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.battery-panel__percent {
+  color: #eaf9e3;
+  font-size: 30px;
+  font-weight: 760;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.battery-panel__percent-row > span:last-child {
+  color: rgba(248, 246, 240, 0.56);
+  font-size: 11px;
+}
+
+.battery-panel__bar {
+  height: 5px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+
+.battery-panel__bar i {
+  display: block;
+  height: 100%;
+  background: #a5e887;
+  border-radius: inherit;
+  transition: width 220ms ease;
+}
+
+.battery-panel__bar i.battery-panel__bar--charging {
+  background: #76d6ff;
+}
+
+.battery-panel__empty {
+  color: rgba(248, 246, 240, 0.46);
+  font-size: 12px;
+}
+
+.battery-panel__wireless {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  color: rgba(248, 246, 240, 0.5);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
+.battery-panel__wireless > svg {
+  flex: 0 0 auto;
+}
+
+.battery-panel__wireless div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.battery-panel__wireless strong {
+  color: rgba(248, 246, 240, 0.7);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.battery-panel__wireless span {
+  font-size: 10px;
+}
+
+.battery-panel__error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 11px;
+}

@@ -17,10 +17,10 @@
   outline: none;
   cursor: pointer;
   box-shadow: none;
+  mask-image: linear-gradient(to right, transparent 0 25%, #000 25%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0 25%, #000 25%);
   /* 右侧位置保持不动，用遮罩把左边约 30% 的柱子裁掉：
      遮罩按元素盒子比例生效，柱子溢出盒子的右侧不会被裁，所以右端不动。 */
-  -webkit-mask-image: linear-gradient(to right, transparent 0 25%, #000 25%);
-  mask-image: linear-gradient(to right, transparent 0 25%, #000 25%);
   transition:
     color 140ms ease,
     opacity 220ms ease,
@@ -48,9 +48,19 @@
   height: 15px;
   flex: 0 0 3px;
   border-radius: var(--radius-pill);
-  background: hsl(var(--wave-hue, 150deg) 92% 63%);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(190, 239, 255, 0.85) 34%,
+      rgba(125, 205, 255, 0.85) 72%,
+      rgba(255, 255, 255, 0.75) 100%
+    ),
+    rgba(173, 226, 255, 0.16);
   box-shadow:
-    0 0 calc(6px + var(--wave-glow, 0.6) * 8px) hsl(var(--wave-hue, 150deg) 92% 60% / calc(var(--wave-glow, 0.6) * 0.75));
+    inset 1px 0 1px rgba(255, 255, 255, 0.55),
+    inset -1px 0 1px rgba(125, 205, 255, 0.25),
+    0 0 calc(6px + var(--wave-glow, 0.6) * 8px) rgba(140, 220, 255, calc(var(--wave-glow, 0.6) * 0.55));
   opacity: var(--wave-opacity, 0.72);
   transform: scaleY(var(--wave-scale, 0.35));
   transform-origin: 50% 50%;
@@ -70,7 +80,7 @@
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.68), rgba(190, 239, 255, 0.2) 34%, rgba(182, 156, 255, 0.2) 72%, rgba(255, 255, 255, 0.54)),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.68), rgba(190, 239, 255, 0.2) 34%, rgba(125, 205, 255, 0.2) 72%, rgba(255, 255, 255, 0.54)),
     rgba(206, 243, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.32);
   box-shadow:
@@ -89,16 +99,16 @@
 }
 
 .music-wave-button:hover {
-  color: #c7ffdf;
+  color: #cfefff;
 }
 
 .music-wave-button:focus-visible {
-  outline: 2px solid rgba(174, 245, 208, 0.72);
+  outline: 2px solid rgba(174, 222, 255, 0.72);
   outline-offset: 4px;
 }
 
 .music-wave-button--playing {
-  filter: drop-shadow(0 0 7px rgba(73, 225, 143, 0.26));
+  filter: drop-shadow(0 0 7px rgba(100, 200, 255, 0.26));
 }
 
 .music-wave-button--idle {

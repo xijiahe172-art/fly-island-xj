@@ -1,6 +1,8 @@
 .archive-cards {
   min-height: 0;
-  height: 100%;
+  flex: 1 1 auto;
+  height: auto;
+  padding-top: 34px;
   display: flex;
   align-items: stretch;
   gap: var(--space-2xl);
@@ -269,6 +271,11 @@
 }
 /* 档案页顶部：所有档案的汇总（天数 / 完成数 / 累计用时） */
 .archive-summary {
+  position: absolute;
+  top: 2px;
+  left: 8px;
+  right: 46px;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -297,4 +304,14 @@
   color: rgba(48, 52, 60, 0.5);
   font-size: 11px;
   font-style: normal;
+}
+.archive-card__saved {
+  display: block;
+  margin-top: 1px;
+  color: rgba(48, 52, 60, 0.42);
+  font-size: 10.5px;
+}
+
+.todo-page-toggle--back {
+  margin-right: 2px;
 }

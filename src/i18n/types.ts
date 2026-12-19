@@ -1,3 +1,5 @@
+import type { QuickLinksText } from "./sections/quickLinks";
+
 export type LocaleCode = "zh-CN" | "en";
 
 export type Translations = {
@@ -5,6 +7,7 @@ export type Translations = {
   localeLabel: string;
   /** BCP-47 tag handed to Intl for dates and numbers. */
   localeTag: string;
+  quickLinks: QuickLinksText;
 
   common: {
     close: string;
@@ -22,6 +25,7 @@ export type Translations = {
     mail: string;
     qqMail: string;
     qqNotifications: string;
+    telegram: string;
     wechatReminders: string;
     newReminder: string;
     newMessage: string;
@@ -35,6 +39,7 @@ export type Translations = {
       qq: string;
       wechat: string;
       qqMail: string;
+      telegram: string;
     };
     collapsedTask: (title: string) => string;
     expand: (label: string) => string;
@@ -148,6 +153,23 @@ export type Translations = {
     lastSynced: (time: string) => string;
     readMessage: (subject: string, unread: boolean) => string;
   };
+  fileShelf: {
+    title: string;
+    emptyTitle: string;
+    emptyHint: string;
+    copy: string;
+    copied: string;
+    open: string;
+    reveal: string;
+    pin: string;
+    unpin: string;
+    remove: string;
+    clear: string;
+    confirmClear: string;
+    missing: string;
+    unreachable: string;
+  };
+
   translator: {
     label: string;
     title: string;
@@ -181,6 +203,8 @@ export type Translations = {
     loading: string;
     emptyResult: string;
     configureSecret: string;
+    configureService: string;
+    panelPlaceholder: string;
     enterHint: string;
     translate: string;
     emptyClipboard: string;
@@ -212,6 +236,38 @@ export type Translations = {
     failed: (provider: string) => string;
     stale: (provider: string) => string;
     idleOrDone: string;
+    panelTitle: string;
+    usage: string;
+    fiveHour: string;
+    weekly: string;
+    remaining: (percent: string) => string;
+    resetsAt: (time: string) => string;
+    noUsage: string;
+    balance: string;
+    noBalance: string;
+    sessions: string;
+    noSessions: string;
+    noSessionsHint: string;
+    clickHint: string;
+    noUsageShort: string;
+    updatedAt: string;
+    plan: string;
+    hooks: string;
+    installHooks: string;
+    installingHooks: string;
+    hooksInstalled: string;
+    hooksHint: string;
+    hooksFailed: string;
+    dshPending: string;
+    approvalTitle: string;
+    approvalQuestion: string;
+    approvalQuestionHint: string;
+    approvalAllow: string;
+    approvalDeny: string;
+    approvalAllowAlways: string;
+    approvalTerminal: string;
+    approvalSubmitting: string;
+    approvalFailed: string;
     phase: {
       running: string;
       completed: string;
@@ -249,7 +305,17 @@ export type Translations = {
     summaryDays: (days: number) => string;
     summaryDone: (done: number, total: number) => string;
     summaryTime: (duration: string) => string;
+    savedAt: (time: string) => string;
     cardStats: (done: number, total: number, duration: string) => string;
+  };
+
+  calendar: {
+    title: string;
+    today: string;
+    previousMonth: string;
+    nextMonth: string;
+    weekdays: string[];
+    monthLabel: (year: number, month: number) => string;
   };
 
   music: {
@@ -275,9 +341,57 @@ export type Translations = {
     reorderSource: string;
     removeSource: string;
     noSources: string;
+      plugin: {
+        title: string;
+        install: string;
+        retry: string;
+        manual: string;
+        details: string;
+        untested: string;
+        disclosure: string;
+        unsupported: string;
+        openFailed: string;
+        closeAndRetry: string;
+        restarting: string;
+        restart: string;
+        openPlugins: string;
+        verifying: string;
+        copying: string;
+        downloading: string;
+        confirmRemove: string;
+        uninstall: string;
+        license: string;
+        player: string;
+        notice: string;
+        keptForeignLoader: string;
+        preserved: string;
+        states: {
+          none: string;
+          loaderOnly: string;
+          installed: string;
+          foreignLoader: string;
+          unknown: string;
+        };
+        success: string;
+        removed: string;
+        restarted: string;
+        manualReady: string;
+        needsClose: string;
+        userDeclined: string;
+        legacyConflict: string;
+        network: string;
+        hashMismatch: string;
+        busy: string;
+        io: string;
+        blocked: string;
+        driveUnavailable: string;
+        loaderExists: string;
+      };
   };
 
   todo: {
+    done: string;
+    undone: string;
     empty: string;
     emptyReview: string;
     complete: string;
@@ -296,6 +410,18 @@ export type Translations = {
       timer: (duration: string) => string;
   };
 
+  battery: {
+    title: string;
+    laptop: string;
+    charging: string;
+    discharging: string;
+    plugged: string;
+    unsupported: string;
+    wireless: string;
+    wirelessEmpty: string;
+    loading: string;
+  };
+
   clipboard: {
     title: string;
     favoriteCount: (count: number) => string;
@@ -306,6 +432,9 @@ export type Translations = {
     segments: string;
     all: string;
     favorites: string;
+    kindText: string;
+    kindImage: string;
+    kindFile: string;
     searchPlaceholder: string;
     searchLabel: string;
     clearSearch: string;
@@ -419,6 +548,8 @@ export type Translations = {
     };
 
     todo: {
+    done: string;
+    undone: string;
       title: string;
       carryOverIncomplete: string;
       enableReorder: string;

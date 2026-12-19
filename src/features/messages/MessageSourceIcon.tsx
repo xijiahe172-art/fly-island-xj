@@ -1,6 +1,7 @@
 import qqIcon from "../../assets/brands/qq.png";
 import wechatIcon from "../../assets/brands/wechat.png";
 import qqMailIcon from "../../assets/brands/qq-mail.png";
+import telegramIcon from "../../assets/brands/telegram.svg";
 import type { MessageSource } from "./messagePreview";
 import "./MessageSourceIcon.css";
 
@@ -8,6 +9,7 @@ const SOURCE_ICONS: Record<MessageSource, string> = {
   qq: qqIcon,
   wechat: wechatIcon,
   qqMail: qqMailIcon,
+  telegram: telegramIcon,
 };
 
 export function MessageSourceIcon({ source, size = 16 }: { source: MessageSource; size?: number }) {

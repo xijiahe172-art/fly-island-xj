@@ -1,9 +1,16 @@
 //! AI agent status: the snapshot shown on the island and the Codex / Claude Code hooks that write it.
 
 mod claude_hooks;
+mod claude_desktop_usage;
 mod codex_hooks;
+mod codex_usage;
+mod dsh_balance;
+mod dsh_credentials;
+pub(crate) mod external_sessions;
+pub(crate) mod open_session;
 mod markers;
 mod snapshot;
+mod usage;
 
 use serde::Serialize;
 use std::{fs, path::Path};
@@ -28,12 +35,15 @@ pub(super) const AGENT_STATUS_FILE_NAME: &str = "agent-status.json";
 
 pub(super) const AGENT_RUNNING_SCRIPT_FILE_NAME: &str = "focusd-agent-running.cmd";
 pub(super) const AGENT_STATUS_SCRIPT_FILE_NAME: &str = "focusd-agent-status.ps1";
+pub(super) const AGENT_APPROVAL_SCRIPT_FILE_NAME: &str = "fly-island-agent-approval.ps1";
 
 pub(super) const FOCUSD_AGENT_HOOK_SIGNATURE: &str = "focusd-agent-";
 pub(super) const AGENT_RUNNING_SCRIPT: &str =
     include_str!("../../../scripts/focusd-agent-running.cmd");
 pub(super) const AGENT_STATUS_SCRIPT: &str =
     include_str!("../../../scripts/focusd-agent-status.ps1");
+pub(super) const AGENT_APPROVAL_SCRIPT: &str =
+    include_str!("../../../scripts/fly-island-agent-approval.ps1");
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -148,16 +158,25 @@ pub fn install_agent_status_hooks(app: AppHandle) -> Result<AgentHooksInstallRes
     let codex_config_path = home_dir.join(".codex").join("config.toml");
     let claude_config_path = home_dir.join(".claude").join("settings.json");
 
+    let approval_endpoint = crate::agent_approval::endpoint();
     install_codex_status_hooks(
         &codex_config_path,
         &running_script_path,
         &status_script_path,
+        approval_endpoint.is_some(),
     )?;
     install_claude_code_status_hooks(
         &claude_config_path,
         &running_script_path,
         &status_script_path,
     )?;
+    if let Some(endpoint) = approval_endpoint {
+        claude_hooks::install_claude_code_approval_hook(
+            &claude_config_path,
+            &format!("http://127.0.0.1:{}/claude/permission-request", endpoint.port),
+            &endpoint.token,
+        )?;
+    }
 
     Ok(AgentHooksInstallResult {
         scripts_dir: app_dir.to_string_lossy().to_string(),
@@ -179,6 +198,10 @@ pub(super) fn install_agent_hook_scripts(app_dir: &Path) -> Result<(), String> {
     write_text_file(
         &app_dir.join(AGENT_STATUS_SCRIPT_FILE_NAME),
         &normalize_windows_line_endings(AGENT_STATUS_SCRIPT),
+    )?;
+    write_text_file(
+        &app_dir.join(AGENT_APPROVAL_SCRIPT_FILE_NAME),
+        &normalize_windows_line_endings(AGENT_APPROVAL_SCRIPT),
     )
 }
 
@@ -197,6 +220,42 @@ pub(super) fn write_text_file(path: &Path, content: &str) -> Result<(), String> 
             fs::rename(&temporary_path, path)
         })
         .map_err(|error| format!("Failed to replace {}: {error}", path.display()))
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentQuotas {
+    pub(super) codex: Option<usage::AgentUsage>,
+    pub(super) claude_code: Option<usage::AgentUsage>,
+}
+
+#[tauri::command]
+pub async fn get_agent_quotas() -> Result<AgentQuotas, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let home = windows_home_dir()?;
+        let now = snapshot::current_unix_millis();
+        let codex = codex_usage::read_usage(&home);
+        let mut claude = usage::read_usage(&home);
+        if let Some(desktop) = claude_desktop_usage::read_usage(now) {
+            if claude.as_ref().and_then(|usage| usage.updated_at).unwrap_or(0)
+                < desktop.updated_at.unwrap_or(0)
+            {
+                claude = Some(desktop);
+            }
+        }
+        Ok(AgentQuotas {
+            codex,
+            claude_code: claude,
+        })
+    })
+    .await
+    .map_err(|error| format!("Failed to read agent quotas: {error}"))?
+}
+
+#[tauri::command]
+pub async fn get_dsh_balance() -> Result<Option<dsh_balance::DshBalance>, String> {
+    let home = windows_home_dir()?;
+    dsh_balance::read_balance(&home.join(".dsh")).await
 }
 
 pub(super) fn normalize_windows_line_endings(content: &str) -> String {

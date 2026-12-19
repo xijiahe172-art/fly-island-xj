@@ -1,7 +1,7 @@
 .clipboard-segments {
   min-height: 28px;
   display: flex;
-  gap: 18px;
+  gap: 13px;
   padding: 0;
   background: transparent;
   border: 0;
@@ -14,6 +14,9 @@
   min-width: 0;
   width: auto;
   height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 0 1px;
   color: rgba(228, 226, 236, 0.48);
   background: transparent;

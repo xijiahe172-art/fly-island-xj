@@ -4,6 +4,7 @@ import type { ClipboardHistoryItem, ClipboardHistorySnapshot } from "./api";
 import { ClipboardFilters } from "./ClipboardFilters";
 import { ClipboardHistoryItemRow } from "./ClipboardHistoryItemRow";
 import { ClipboardPanelHeader } from "./ClipboardPanelHeader";
+import { matchesKind, type ClipboardKindFilter } from "./kind";
 import "./ClipboardHistoryPanel.css";
 
 export function ClipboardHistoryPanel({
@@ -24,6 +25,7 @@ export function ClipboardHistoryPanel({
   const t = useTranslation();
   const [query, setQuery] = useState("");
   const [clipboardView, setClipboardView] = useState<"all" | "favorites">("all");
+  const [kindFilter, setKindFilter] = useState<ClipboardKindFilter>("any");
   const [copiedItemId, setCopiedItemId] = useState<string | null>(null);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
@@ -40,7 +42,13 @@ export function ClipboardHistoryPanel({
     () => snapshot.items.filter((item) => item.favorite),
     [snapshot.items],
   );
-  const viewedItems = clipboardView === "favorites" ? favoriteItems : snapshot.items;
+  const viewedItems = useMemo(
+    () =>
+      (clipboardView === "favorites" ? favoriteItems : snapshot.items).filter((item) =>
+        matchesKind(item, kindFilter),
+      ),
+    [clipboardView, favoriteItems, kindFilter, snapshot.items],
+  );
   const filteredItems = useMemo(() => {
     if (!normalizedQuery) {
       return viewedItems;
@@ -50,6 +58,7 @@ export function ClipboardHistoryPanel({
       const haystack = [
         item.preview,
         item.text ?? "",
+        item.files?.join(" ") ?? "",
         item.note ?? "",
       ]
         .join(" ")
@@ -321,8 +330,10 @@ export function ClipboardHistoryPanel({
 
       <ClipboardFilters
         view={clipboardView}
+        kind={kindFilter}
         query={query}
         onViewChange={setClipboardView}
+        onKindChange={setKindFilter}
         onQueryChange={setQuery}
       />
 
@@ -333,6 +344,8 @@ export function ClipboardHistoryPanel({
               ? t.clipboard.emptyAll
               : clipboardView === "favorites" && favoriteItems.length === 0
                 ? t.clipboard.emptyFavorites
+                : kindFilter !== "any" && viewedItems.length === 0
+                  ? t.clipboard.emptySearch
                 : t.clipboard.emptySearch}
           </div>
         ) : (
