@@ -1,5 +1,5 @@
 import type { Translations } from "../types";
-import { zhCN as quickLinksZh } from "../sections/quickLinks";
+import { zhCN as quickLinksZh } from "../sections/quickLinks.ts";
 
 const zhCN: Translations = {
   localeLabel: "简体中文",

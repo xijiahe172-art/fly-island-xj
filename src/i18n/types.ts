@@ -1,4 +1,4 @@
-import type { QuickLinksText } from "./sections/quickLinks";
+import type { QuickLinksText } from "./sections/quickLinks.ts";
 
 export type LocaleCode = "zh-CN" | "en";
 

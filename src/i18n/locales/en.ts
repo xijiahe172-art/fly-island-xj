@@ -1,5 +1,5 @@
 import type { Translations } from "../types";
-import { en as quickLinksEn } from "../sections/quickLinks";
+import { en as quickLinksEn } from "../sections/quickLinks.ts";
 
 const en: Translations = {
   localeLabel: "English",
