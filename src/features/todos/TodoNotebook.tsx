@@ -7,6 +7,7 @@ import { TodoListItem } from "./TodoListItem";
 import { TodoNotebookSpine } from "./TodoNotebookSpine";
 import type { ArchiveLayout, SaveState, TodoArchive, TodoItem, TodoPageMode } from "./types";
 import "./TodoNotebook.css";
+import "./TodoDarkTheme.css";
 
 export function TodoNotebook({
   todos,
