@@ -5,6 +5,7 @@ mod clipboard_history;
 mod dsh_sessions;
 mod file_shelf;
 mod quick_link_icons;
+mod local_quick_links;
 mod island;
 mod media_control;
 mod netease_plugin;
@@ -170,6 +171,8 @@ pub fn run() {
             file_shelf::reveal_file_shelf_item,
             file_shelf::start_file_shelf_drag,
             quick_link_icons::fetch_quick_link_icon,
+            local_quick_links::open_local_quick_link,
+            local_quick_links::pick_local_quick_link,
             translation::toggle_translation_window,
             translation::hide_translation_window,
             translation::read_translation_clipboard,

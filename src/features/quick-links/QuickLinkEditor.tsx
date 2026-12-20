@@ -2,8 +2,9 @@ import { type CSSProperties, type PointerEvent as ReactPointerEvent, useRef, use
 import { holdNativePicker } from "../../lib/nativePickerHold";
 import { useTranslation } from "../../i18n";
 import {
-  isQuickLinkUploadMime, normalizeQuickLinkColor, normalizeQuickLinkIcon, normalizeQuickLinkName,
-  normalizeQuickLinkUploadOffset, normalizeQuickLinkUploadZoom, normalizeQuickLinkUrl,
+  defaultLocalQuickLinkName, isQuickLinkUploadMime, normalizeLocalQuickLinkPath, normalizeQuickLinkColor,
+  normalizeQuickLinkIcon, normalizeQuickLinkName, normalizeQuickLinkUploadOffset, normalizeQuickLinkUploadZoom,
+  normalizeQuickLinkUrl,
   QUICK_LINK_PALETTE, QUICK_LINK_TRANSPARENT, QUICK_LINK_UPLOAD_BYTES_MAX, QUICK_LINK_UPLOAD_DIMENSION_MAX,
   QUICK_LINK_UPLOAD_ZOOM_MAX, QUICK_LINK_UPLOAD_ZOOM_MIN, QUICK_LINK_UPLOAD_ZOOM_STEP,
 } from "./quickLinks.ts";
@@ -60,7 +61,8 @@ export function QuickLinkEditor({ link, isNew = false, onDone }: {
   isNew?: boolean;
   onDone: () => void;
 }) {
-  const text = useTranslation().quickLinks.settings;
+  const copy = useTranslation().quickLinks;
+  const text = copy.settings;
   const [url, setUrl] = useState(link.url);
   const [name, setName] = useState(link.name);
   // Legacy site/glyph icons read as letter tiles; only letter and upload are offered.
@@ -170,16 +172,21 @@ export function QuickLinkEditor({ link, isNew = false, onDone }: {
   const describeSaveError = (issue: QuickLinkSaveResult) => issue === "duplicate-url" ? text.duplicateUrl
     : issue === "full" ? text.full
     : issue === "storage" ? text.saveFailed
-    : issue === "invalid-url" ? text.invalidUrl : "";
-  const fieldError = invalid ? text.invalidUrl : saveError && saveError !== "ok" ? describeSaveError(saveError) : "";
+    : issue === "invalid-url" ? (link.kind === "local" ? copy.localInvalid : text.invalidUrl) : "";
+  const fieldError = invalid
+    ? (link.kind === "local" ? copy.localInvalid : text.invalidUrl)
+    : saveError && saveError !== "ok" ? describeSaveError(saveError) : "";
 
   const save = () => {
-    const target = normalizeQuickLinkUrl(url);
+    const isLocal = link.kind === "local";
+    const target = isLocal ? normalizeLocalQuickLinkPath(url) : normalizeQuickLinkUrl(url);
     setInvalid(!target);
     setSaveError(null);
     if (!target) return;
     const next: QuickLink = {
-      ...link, name: normalizeQuickLinkName(name, target), url: target,
+      ...link,
+      name: normalizeQuickLinkName(name, "") || (isLocal ? defaultLocalQuickLinkName(target) : normalizeQuickLinkName("", target)),
+      url: target,
       icon: normalizeQuickLinkIcon(icon), color: chosen || undefined,
     };
     const result = isNew ? addQuickLink(next) : updateQuickLink(next);
@@ -202,14 +209,14 @@ export function QuickLinkEditor({ link, isNew = false, onDone }: {
 
       <div className="quick-links-editor__fields">
         <label className="quick-links-editor__field">
-          <span>{text.url}</span>
+          <span>{link.kind === "local" ? copy.localPath : text.url}</span>
           <input value={url} maxLength={2048} autoFocus={isNew}
             onChange={(event) => {
               setUrl(event.target.value);
               if (invalid) setInvalid(false);
               if (saveError) setSaveError(null);
             }}
-            spellCheck={false} aria-invalid={invalid} placeholder={text.urlPlaceholder} />
+            spellCheck={false} aria-invalid={invalid} placeholder={link.kind === "local" ? copy.localPathPlaceholder : text.urlPlaceholder} />
         </label>
         <label className="quick-links-editor__field">
           <span>{text.name}</span>

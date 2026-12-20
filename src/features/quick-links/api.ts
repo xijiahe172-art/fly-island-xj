@@ -16,6 +16,26 @@ export async function openQuickLink(url: string): Promise<OpenQuickLinkResult> {
   }
 }
 
+export async function openLocalQuickLink(path: string): Promise<OpenQuickLinkResult> {
+  if (!path.trim()) return { ok: false, reason: "invalid" };
+  try {
+    await invoke("open_local_quick_link", { path });
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
+}
+
+export type LocalQuickLinkPick = {
+  path: string;
+  name: string;
+  iconDataUrl: string | null;
+};
+
+export function pickLocalQuickLink() {
+  return invoke<LocalQuickLinkPick | null>("pick_local_quick_link");
+}
+
 export type FetchedQuickLinkIcon = {
   mime: string;
   dataUrl: string;

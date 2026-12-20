@@ -1,19 +1,19 @@
-import { ChevronDown, Eye, EyeOff, Lock, LockOpen, Plus, Search, X } from "lucide-react";
+import { AppWindow, ChevronDown, Eye, EyeOff, Lock, LockOpen, Plus, Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "../../i18n";
-import { fetchQuickLinkIcon, openQuickLink } from "./api.ts";
+import { fetchQuickLinkIcon, openLocalQuickLink, openQuickLink, pickLocalQuickLink } from "./api.ts";
 import { readJson, writeJson } from "../../lib/storage.ts";
 import { QuickLinkDeleteBurst } from "./QuickLinkDeleteBurst.tsx";
 import { QuickLinkEditor } from "./QuickLinkEditor.tsx";
 import { QuickLinkIcon } from "./QuickLinkIcon.tsx";
 import { QuickLinkTabs } from "./QuickLinkTabs.tsx";
-import { QUICK_LINKS_MAX, QUICK_LINKS_PER_ROW, QUICK_LINKS_VISIBLE_ROWS, quickLinkDirectUrl, quickLinksInTab } from "./quickLinks.ts";
+import { QUICK_LINKS_MAX, QUICK_LINKS_PER_ROW, QUICK_LINKS_VISIBLE_ROWS, makeLocalQuickLink, quickLinkDirectUrl, quickLinksInTab } from "./quickLinks.ts";
 import { SEARCH_ENGINE_IDS, buildSearchUrl } from "./searchEngines.ts";
 import type { QuickLink } from "./types.ts";
 import { useQuickLinkDrag } from "./useQuickLinkDrag.ts";
 import {
-  addQuickLinkTab, moveQuickLink, moveQuickLinkToTab, removeQuickLink, removeQuickLinkTab, renameQuickLinkTab,
+  addQuickLink, addQuickLinkTab, moveQuickLink, moveQuickLinkToTab, removeQuickLink, removeQuickLinkTab, renameQuickLinkTab,
   setQuickLinkActiveTab, setQuickLinkEditorHeight, setQuickLinksEditing, setQuickLinksNamesHidden, setQuickLinksOrderUnlocked,
   setQuickLinksSearchEngine, startQuickLinkDraft, useCustomSearchEngines, useQuickLinkActiveTab, useQuickLinkDraft,
   useQuickLinks, useQuickLinksEditing, useQuickLinksNamesHidden, useQuickLinksOrderUnlocked,
@@ -56,7 +56,8 @@ export function QuickLinksIslandPanel() {
   const [query, setQuery] = useState("");
   const [engineMenuOpen, setEngineMenuOpen] = useState(false);
   const [contextId, setContextId] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"url" | "local" | null>(null);
+  const [localPickerBusy, setLocalPickerBusy] = useState(false);
   const [deleting, setDeleting] = useState<DeletingTile | null>(null);
   const deleteTimer = useRef<number | null>(null);
   const engineOptions = [
@@ -78,6 +79,7 @@ export function QuickLinksIslandPanel() {
     const tried = new Set(readTriedIconIds());
     const candidates = links.filter(
       (link) =>
+        link.kind !== "local" &&
         link.icon?.source !== "upload" &&
         link.url &&
         !tried.has(link.id) &&
@@ -128,8 +130,11 @@ export function QuickLinksIslandPanel() {
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [contextId, engineMenuOpen]);
 
-  const open = (url: string) => {
-    void openQuickLink(url).then((result) => setFailed(!result.ok));
+  const open = (url: string, local = false) => {
+    setFailure(null);
+    void (local ? openLocalQuickLink(url) : openQuickLink(url)).then((result) => {
+      if (!result.ok) setFailure(local ? "local" : "url");
+    });
   };
   const search = () => {
     const raw = query.trim();
@@ -173,6 +178,23 @@ export function QuickLinksIslandPanel() {
     setContextId(null);
     setEngineMenuOpen(false);
     startQuickLinkDraft(activeTab.id);
+  };
+  const startAddLocal = () => {
+    if (atCapacity || localPickerBusy) return;
+    setContextId(null);
+    setEngineMenuOpen(false);
+    setLocalPickerBusy(true);
+    void pickLocalQuickLink()
+      .then((picked) => {
+        if (!picked) return;
+        const link = makeLocalQuickLink(picked.name, picked.path);
+        if (!link) return;
+        if (picked.iconDataUrl) link.icon = { source: "upload", value: picked.iconDataUrl, official: true };
+        const result = addQuickLink(link, activeTab.id);
+        if (result !== "ok") setFailure("local");
+      })
+      .catch(() => setFailure("local"))
+      .finally(() => setLocalPickerBusy(false));
   };
   const addTile = (
     <button type="button" className="quick-links-island__add" disabled={atCapacity}
@@ -284,7 +306,7 @@ export function QuickLinksIslandPanel() {
                           event.stopPropagation();
                           const dragged = consumeDragClick();
                           if (openContext) setContextId(null);
-                          else if (!dragged) open(link.url);
+                          else if (!dragged) open(link.url, link.kind === "local");
                         }}
                         onContextMenu={(event) => {
                           event.preventDefault();
@@ -296,6 +318,14 @@ export function QuickLinksIslandPanel() {
                       </button>
                       {openContext && (
                         <div className="quick-links-tile__actions">
+                          {visibleLinks[0]?.id !== link.id && (
+                            <button type="button" className="quick-links-tile__action quick-links-tile__action--first"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                moveQuickLink(link.id, 0);
+                                setContextId(null);
+                              }}>{text.moveFirst}</button>
+                          )}
                           <button type="button" className="quick-links-tile__action quick-links-tile__action--edit"
                             onClick={(event) => {
                               event.stopPropagation();
@@ -327,8 +357,15 @@ export function QuickLinksIslandPanel() {
           <QuickLinkTabs tabs={tabs} activeTabId={activeTab.id} onSelect={setQuickLinkActiveTab}
             onAdd={() => { addQuickLinkTab(); }} onRename={renameQuickLinkTab} onRemove={removeQuickLinkTab}
             dropTargetId={dropTargetId} />
-          {failed && <p className="quick-links-island__error" role="alert">{text.openFailed}</p>}
-          <p className="quick-links-island__hint">{unlocked ? text.reorderHint : text.contextHint}</p>
+          {failure && <p className="quick-links-island__error" role="alert">{failure === "local" ? text.localOpenFailed : text.openFailed}</p>}
+          <div className="quick-links-island__footer-row">
+            <p className="quick-links-island__hint">{unlocked ? text.reorderHint : text.contextHint}</p>
+            <button type="button" className="quick-links-island__add-local"
+              disabled={atCapacity || localPickerBusy} title={text.addLocal} aria-label={text.addLocal}
+              onClick={(event) => { event.stopPropagation(); void startAddLocal(); }}>
+              <AppWindow size={12} strokeWidth={2} aria-hidden="true" /> {text.addLocal}
+            </button>
+          </div>
           {draggingLink && createPortal(
             // The open island panel keeps a transform (its scale and slide), which would make a
             // fixed ghost inside it position against the panel instead of the window; mount the

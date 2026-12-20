@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Archive, ArrowLeft, ClipboardList, Columns2, NotebookPen, Plus } from "lucide-react";
+import { Archive, ArrowLeft, Check, ClipboardList, Columns2, NotebookPen, Plus, Save } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { ArchiveBrowser } from "./ArchiveBrowser";
 import { TODO_SCROLL_START_ROWS } from "./layout";
 import { TodoListItem } from "./TodoListItem";
-import { TodoNotebookSpine } from "./TodoNotebookSpine";
 import type { ArchiveLayout, SaveState, TodoArchive, TodoItem, TodoPageMode } from "./types";
 import "./TodoNotebook.css";
 import "./TodoDarkTheme.css";
@@ -207,14 +206,6 @@ export function TodoNotebook({
 
   return (
     <section className={notebookClassName} aria-label={t.notebook.sectionLabel}>
-      <TodoNotebookSpine
-        pageMode={pageMode}
-        saveState={saveState}
-        onShowToday={onShowToday}
-        onSaveToday={onSaveToday}
-        onShowArchive={onShowArchive}
-      />
-
       <div className="todo-notebook__topline">
         <div className="todo-notebook__title-group">
           {!isTodayMode && (
@@ -271,6 +262,22 @@ export function TodoNotebook({
               onClick={onShowArchive}
             >
               <Archive size={14} strokeWidth={2.2} />
+            </button>
+          )}
+          {isTodayMode && (
+            <button
+              className={`todo-page-toggle${saveState === "saved" ? " todo-page-toggle--active" : ""}`}
+              type="button"
+              title={t.notebook.saveToday}
+              aria-label={t.notebook.saveTodayMarkdown}
+              disabled={saveState === "saving"}
+              onClick={onSaveToday}
+            >
+              {saveState === "saved" ? (
+                <Check size={14} strokeWidth={2.3} aria-hidden="true" />
+              ) : (
+                <Save size={14} strokeWidth={2.2} aria-hidden="true" />
+              )}
             </button>
           )}
         </div>

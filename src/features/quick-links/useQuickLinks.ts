@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import {
   QUICK_LINK_TABS_MAX, QUICK_LINKS_MAX, newQuickLinkId, newQuickLinkTabId, normalizeQuickLinkTabName,
-  normalizeQuickLinkUrl, quickLinkSaveIssue, reconcileQuickLinks, reorderQuickLinksInTab, transferQuickLinkToTab,
+  normalizeLocalQuickLinkPath, normalizeQuickLinkUrl, quickLinkSaveIssue, reconcileQuickLinks, reorderQuickLinksInTab, transferQuickLinkToTab,
 } from "./quickLinks.ts";
 import {
   CUSTOM_SEARCH_ENGINES_MAX, DEFAULT_SEARCH_ENGINE, isSearchEngineId,
@@ -173,22 +173,24 @@ export type QuickLinkSaveResult = "ok" | "invalid-url" | "duplicate-url" | "full
 
 export function addQuickLink(link: QuickLink, tabId?: string): QuickLinkSaveResult {
   const links = snapshot();
-  const target = normalizeQuickLinkUrl(link.url);
-  const issue = quickLinkSaveIssue(links, { id: link.id, url: target }, true);
+  const local = link.kind === "local";
+  const target = local ? normalizeLocalQuickLinkPath(link.url) : normalizeQuickLinkUrl(link.url);
+  const issue = quickLinkSaveIssue(links, { id: link.id, url: target, kind: link.kind }, true);
   if (issue) return issue;
   const list = tabsSnapshot();
   const wanted = tabId ?? link.tab;
   const tab = wanted && list.some((item) => item.id === wanted) ? wanted : list[0].id;
-  return commit([...links, { ...link, url: target, tab }]) ? "ok" : "storage";
+  return commit([...links, { ...link, url: target, ...(local ? { kind: "local" as const } : {}), tab }]) ? "ok" : "storage";
 }
 
 export function updateQuickLink(link: QuickLink): QuickLinkSaveResult {
   const links = snapshot();
-  const target = normalizeQuickLinkUrl(link.url);
-  const issue = quickLinkSaveIssue(links, { id: link.id, url: target }, false);
+  const local = link.kind === "local";
+  const target = local ? normalizeLocalQuickLinkPath(link.url) : normalizeQuickLinkUrl(link.url);
+  const issue = quickLinkSaveIssue(links, { id: link.id, url: target, kind: link.kind }, false);
   if (issue) return issue;
   const next = links.map((item) => item.id === link.id
-    ? { ...item, ...link, url: target, tab: link.tab ?? item.tab }
+    ? { ...item, ...link, url: target, ...(local ? { kind: "local" as const } : { kind: undefined }), tab: link.tab ?? item.tab }
     : item);
   return commit(next) ? "ok" : "storage";
 }
