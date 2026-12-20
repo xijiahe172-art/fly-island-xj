@@ -6,6 +6,11 @@ export type QuickLinksText = {
   empty: string;
   open: (name: string) => string;
   openFailed: string;
+  addLocal: string;
+  localPath: string;
+  localPathPlaceholder: string;
+  localInvalid: string;
+  localOpenFailed: string;
   searchPlaceholder: string;
   search: string;
   searchEngine: string;
@@ -17,6 +22,7 @@ export type QuickLinksText = {
   hideNames: string;
   showNames: string;
   reorderHint: string;
+  moveFirst: string;
   /** The island add tile label and the editor heading for a new link. */
   add: string;
   /** Tooltip when the link list has reached its cap. */
@@ -110,6 +116,11 @@ export const zhCN: QuickLinksText = {
   empty: "还没有网址，点加号添加一个。",
   open: (name) => `打开 ${name}`,
   openFailed: "打不开这个网址，请检查链接后重试。",
+  addLocal: "添加本地应用",
+  localPath: "文件路径",
+  localPathPlaceholder: "例如 D:\\软件\\Clash Verge\\clash-verge.exe",
+  localInvalid: "路径无效，请选择本机的程序、快捷方式或批处理文件。",
+  localOpenFailed: "打不开这个程序或文件，请检查路径后重试。",
   searchPlaceholder: "搜索或输入网址",
   search: "搜索",
   searchEngine: "搜索引擎",
@@ -120,6 +131,7 @@ export const zhCN: QuickLinksText = {
   hideNames: "隐藏图标名称",
   showNames: "显示图标名称",
   reorderHint: "长按图标拖动排序，拖到标签上可归入该分组；上锁后固定顺序。",
+  moveFirst: "移到最前",
   tabs: {
     label: "标签页",
     defaultName: "常用",
@@ -197,6 +209,11 @@ export const en: QuickLinksText = {
   empty: "No links yet. Tap + to add one.",
   open: (name) => `Open ${name}`,
   openFailed: "Could not open this link. Check the URL and try again.",
+  addLocal: "Add local app",
+  localPath: "File path",
+  localPathPlaceholder: "e.g. D:\\Apps\\Clash Verge\\clash-verge.exe",
+  localInvalid: "That path is not valid. Choose a local program, shortcut, or batch file.",
+  localOpenFailed: "Could not open this app or file. Check the path and try again.",
   searchPlaceholder: "Search or type a URL",
   search: "Search",
   searchEngine: "Search engine",
@@ -207,6 +224,7 @@ export const en: QuickLinksText = {
   hideNames: "Hide icon names",
   showNames: "Show icon names",
   reorderHint: "Press and hold a tile to reorder it, or drop it on a tab to file it there. Lock to stop.",
+  moveFirst: "Move first",
   tabs: {
     label: "Tabs",
     defaultName: "Common",

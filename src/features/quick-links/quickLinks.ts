@@ -63,6 +63,40 @@ export function normalizeQuickLinkUrl(value: unknown): string {
   return url.toString();
 }
 
+/**
+ * A local app, shortcut, batch file or folder. Only absolute Windows paths are accepted;
+ * whether the target still exists is checked when the user clicks it.
+ */
+export function normalizeLocalQuickLinkPath(value: unknown): string {
+  let input = trimmed(value, QUICK_LINK_URL_MAX);
+  if (input.startsWith('"') && input.endsWith('"') && input.length > 1) input = input.slice(1, -1).trim();
+  if (!input || /[\r\n]/.test(input)) return "";
+  if (!/^(?:[a-zA-Z]:[\\/]|\\\\)/.test(input)) return "";
+  return input;
+}
+
+export function isLocalQuickLink(link: Pick<QuickLink, "kind">): boolean {
+  return link.kind === "local";
+}
+
+export function defaultLocalQuickLinkName(path: string): string {
+  const base = path.split(/[\\/]/).filter(Boolean).pop() ?? "";
+  return base.replace(/\.(exe|lnk|bat|cmd|com|msi|appref-ms)$/i, "") || base;
+}
+
+/** Builds a valid local app link from a path picked or typed by the user. */
+export function makeLocalQuickLink(name: unknown, path: unknown): QuickLink | null {
+  const target = normalizeLocalQuickLinkPath(path);
+  if (!target) return null;
+  return {
+    id: newQuickLinkId(),
+    name: normalizeQuickLinkName(name, "") || defaultLocalQuickLinkName(target),
+    url: target,
+    kind: "local",
+    icon: { source: "letter" },
+  };
+}
+
 export function normalizeQuickLinkName(value: unknown, url = ""): string {
   const name = trimmed(value, QUICK_LINK_NAME_MAX);
   if (name) return name;
@@ -346,13 +380,15 @@ export type QuickLinkSaveIssue = "invalid-url" | "duplicate-url" | "full";
  */
 export function quickLinkSaveIssue(
   links: readonly QuickLink[],
-  link: Pick<QuickLink, "id" | "url">,
+  link: Pick<QuickLink, "id" | "url" | "kind">,
   isNew: boolean,
 ): QuickLinkSaveIssue | null {
-  const target = normalizeQuickLinkUrl(link.url);
+  const local = link.kind === "local";
+  const target = local ? normalizeLocalQuickLinkPath(link.url) : normalizeQuickLinkUrl(link.url);
   if (!target) return "invalid-url";
   if (isNew && links.length >= QUICK_LINKS_MAX) return "full";
-  if (links.some((item) => item.id !== link.id && normalizeQuickLinkUrl(item.url) === target)) {
+  if (links.some((item) => item.id !== link.id && (item.kind === "local") === local
+    && (local ? normalizeLocalQuickLinkPath(item.url) : normalizeQuickLinkUrl(item.url)) === target)) {
     return "duplicate-url";
   }
   return null;
@@ -380,13 +416,20 @@ export function normalizeQuickLinks(value: unknown): QuickLink[] {
     if (links.length >= QUICK_LINKS_MAX) break;
     if (item === null || typeof item !== "object") continue;
     const raw = item as Record<string, unknown>;
-    const url = normalizeQuickLinkUrl(raw.url);
+    const local = raw.kind === "local";
+    const url = local ? normalizeLocalQuickLinkPath(raw.url) : normalizeQuickLinkUrl(raw.url);
     if (!url || urls.has(url)) continue;
     const id = trimmed(raw.id, 100) || newQuickLinkId();
     if (ids.has(id)) continue;
     ids.add(id);
     urls.add(url);
-    const link: QuickLink = { id, name: normalizeQuickLinkName(raw.name, url), url, icon: normalizeQuickLinkIcon(raw.icon) };
+    const link: QuickLink = {
+      id,
+      name: normalizeQuickLinkName(raw.name, local ? "" : url) || (local ? defaultLocalQuickLinkName(url) : ""),
+      url,
+      ...(local ? { kind: "local" as const } : {}),
+      icon: normalizeQuickLinkIcon(raw.icon),
+    };
     const description = normalizeQuickLinkDescription(raw.description);
     if (description) link.description = description;
     const color = normalizeQuickLinkColor(raw.color);

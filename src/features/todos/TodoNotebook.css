@@ -4,7 +4,7 @@
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: var(--space-lg);
   overflow: hidden;
-  padding: 18px 18px 16px 56px;
+  padding: 18px 18px 16px 18px;
   color: var(--color-ink);
   background:
     linear-gradient(90deg, transparent 0 38px, rgba(244, 113, 130, 0.52) 39px, transparent 40px),
@@ -24,7 +24,7 @@
 .todo-notebook--archive {
   grid-template-rows: minmax(0, 1fr);
   gap: 0;
-  padding: 22px 18px 16px 56px;
+  padding: 22px 18px 16px 18px;
 }
 
 .todo-notebook--daily {

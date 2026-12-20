@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Archive, CalendarDays, Check, Save } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import type { SaveState, TodoPageMode } from "./types";
 import "./TodoNotebookSpine.css";
@@ -34,7 +34,9 @@ export function TodoNotebookSpine({
         title={t.notebook.backToToday}
         aria-label={t.notebook.backToToday}
         onClick={onShowToday}
-      />
+      >
+        <CalendarDays size={11} strokeWidth={2} aria-hidden="true" />
+      </button>
       <button
         className={[
           "todo-spine-button",
@@ -52,9 +54,9 @@ export function TodoNotebookSpine({
         aria-label={t.notebook.saveTodayMarkdown}
         onClick={onSaveToday}
       >
-        {saveState === "saved" && (
-          <Check className="save-check-icon" size={12} strokeWidth={3} />
-        )}
+        {saveState === "saved"
+          ? <Check className="save-check-icon" size={12} strokeWidth={3} aria-hidden="true" />
+          : <Save size={11} strokeWidth={2} aria-hidden="true" />}
       </button>
       <button
         className={[
@@ -70,7 +72,9 @@ export function TodoNotebookSpine({
         title={t.notebook.reviewSaved}
         aria-label={t.notebook.reviewSaved}
         onClick={onShowArchive}
-      />
+      >
+        <Archive size={11} strokeWidth={2} aria-hidden="true" />
+      </button>
     </div>
   );
 }

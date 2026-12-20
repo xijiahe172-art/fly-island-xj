@@ -406,6 +406,11 @@
   color: #8ec7f5;
 }
 
+.quick-links-tile__action--first {
+  border: 1px solid #86dfb0;
+  color: #b2f0cf;
+}
+
 .quick-links-tile__action--delete {
   border: 1px solid #ff5a54;
   color: #ff9a95;

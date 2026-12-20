@@ -24,6 +24,8 @@ export type QuickLink = {
   name: string;
   /** An http(s) URL, normalized by quickLinks.ts before it is stored. */
   url: string;
+  /** A local app/file/folder quick link: url stores the Windows path instead of a web address. */
+  kind?: "local";
   /** Optional short note shown when editing. */
   description?: string;
   /** Optional tile picture; missing reads as a letter tile. */
