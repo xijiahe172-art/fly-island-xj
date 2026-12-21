@@ -4,6 +4,7 @@ use std::{thread, time::Duration};
 use tauri::WebviewWindow;
 use windows::Win32::{
     Foundation::{POINT, RECT},
+    UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON},
     UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect},
 };
 
@@ -14,7 +15,11 @@ pub(crate) fn start_cursor_passthrough_loop(window: WebviewWindow) {
         let mut ignoring_cursor = false;
 
         loop {
-            let should_ignore = !cursor_is_inside_island(&window);
+            // Once a press has started on the island, keep taking the mouse until it is released;
+            // otherwise a file drag or text selection that crosses the rounded edge drops out.
+            let pointer_held_on_island =
+                !ignoring_cursor && unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0;
+            let should_ignore = !cursor_is_inside_island(&window) && !pointer_held_on_island;
 
             if should_ignore != ignoring_cursor {
                 if window.set_ignore_cursor_events(should_ignore).is_ok() {
