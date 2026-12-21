@@ -37,6 +37,7 @@ type IslandShellProps = {
   collapsedTaskTitle: string | null;
   collapsedTodoCount: number | null;
   collapsedRunningText: string | null;
+  upcomingReminder: { label: string; countdown: string } | null;
   mediaState: MediaState;
   audioHoldActive: boolean;
   agentVisualState: AgentVisualState;
@@ -69,6 +70,7 @@ export function IslandShell({
   collapsedTaskTitle,
   collapsedTodoCount,
   collapsedRunningText,
+  upcomingReminder,
   mediaState,
   audioHoldActive,
   agentVisualState,
@@ -148,7 +150,9 @@ export function IslandShell({
     .filter(Boolean)
     .join(" ");
   const collapsedLabel = showCollapsedText
-    ? collapsedTaskTitle
+    ? upcomingReminder && !collapsedRunningText
+      ? `${upcomingReminder.label} ${upcomingReminder.countdown}${t.reminders.countdown}`
+      : collapsedTaskTitle
       ? t.messages.collapsedTask(collapsedTaskTitle)
       : collapsedTodoCount !== null
         ? t.island.pendingTodos(collapsedTodoCount)
@@ -194,6 +198,7 @@ export function IslandShell({
           collapsedTaskTitle={collapsedTaskTitle}
           collapsedTodoCount={collapsedTodoCount}
           collapsedRunningText={collapsedRunningText}
+          upcomingReminder={upcomingReminder}
           mediaState={mediaState}
           audioHoldActive={audioHoldActive}
           agentVisualState={agentVisualState}

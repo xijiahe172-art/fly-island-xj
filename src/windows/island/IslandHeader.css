@@ -310,6 +310,10 @@
   color: #ff9fbe;
 }
 
+.editor-dots .dot-button--reminders {
+  color: #ffd18d;
+}
+
 .editor-dots .dot-button--layout {
   color: #b9b9b9;
 }

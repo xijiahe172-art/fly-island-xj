@@ -20,6 +20,8 @@ export const CALENDAR_EXPANDED_ISLAND_HEIGHT = 380;
 export const FILE_SHELF_EXPANDED_ISLAND_HEIGHT = 360;
 export const AGENT_EXPANDED_ISLAND_HEIGHT = 430;
 export const BATTERY_EXPANDED_ISLAND_HEIGHT = 290;
+export const REMINDERS_EXPANDED_ISLAND_HEIGHT = 440;
+export const REMINDER_COLLAPSED_ISLAND_WIDTH = 272;
 export const TODO_ROW_HEIGHT = 46;
 export const TODO_GROW_START_ROWS = 2;
 export function getCollapsedIslandWidth(

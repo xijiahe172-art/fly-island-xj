@@ -43,9 +43,12 @@ import { getExpandedIslandHeight } from "./expandedHeight";
 import { getIslandStageStyle } from "./stageStyle";
 import { useCollapsedTodo } from "./useCollapsedTodo";
 import { useAudioHold } from "./useAudioHold";
-import { COMPACT_AUDIO_COLLAPSED_ISLAND_WIDTH } from "./layout";
+import { COMPACT_AUDIO_COLLAPSED_ISLAND_WIDTH, REMINDER_COLLAPSED_ISLAND_WIDTH } from "./layout";
 import { useIslandKeyboard } from "./useIslandKeyboard";
 import { useIslandNavigation } from "./useIslandNavigation";
+import { RemindersPanel } from "../../features/reminders/RemindersPanel";
+import { reminderCountdown } from "../../features/reminders/reminders.ts";
+import { useReminders } from "../../features/reminders/useReminders.ts";
 // Must stay the last import: IslandApp.css overrides the feature styles above.
 import "./IslandApp.css";
 
@@ -62,6 +65,7 @@ export function IslandApp() {
     openIslandPage,
     toggleClipboardHistory,
   } = useIslandNavigation();
+  const reminders = useReminders();
   const qqNotifications = useQQNotifications(mode === "collapsed" && !isTucked);
   const telegramNotifications = useTelegramNotifications(mode === "collapsed" && !isTucked);
   const wechatReminders = useWeChatReminders(mode === "collapsed" && !isTucked);
@@ -97,8 +101,18 @@ export function IslandApp() {
     qqNotifications.preview ||
       telegramNotifications.preview ||
       wechatReminders.previewReceivedAt !== null ||
-      qqMail.preview,
+    qqMail.preview,
   );
+  const upcomingReminder = reminders.nextReminder;
+  const reminderCountdownText = upcomingReminder
+    ? reminderCountdown(upcomingReminder.nextAt - reminders.now)
+    : null;
+  const reminderSummaryText = !hasMessagePreview && upcomingReminder && reminderCountdownText
+    ? `${t.reminders.nextLabel} ${reminderCountdownText}${t.reminders.countdown}`
+    : null;
+  const upcomingReminderForShell = !hasMessagePreview && upcomingReminder && reminderCountdownText
+    ? { label: t.reminders.nextLabel, countdown: reminderCountdownText }
+    : null;
   const {
     collapsedTaskTitle,
     collapsedTodoCount,
@@ -112,12 +126,18 @@ export function IslandApp() {
       mode !== "collapsed" || isTucked || !settings.showCollapsedText ||
         hasMessagePreview,
       hasMessagePreview,
+      reminderSummaryText,
     );
-  const compactAudio = audioHoldActive && !hasMessagePreview;
+  const hasHigherPriorityText = settings.showCollapsedText
+    && (collapsedRunningText !== null || upcomingReminder !== null);
+  const compactAudio = audioHoldActive && !hasMessagePreview && !hasHigherPriorityText;
+  const reminderVisible = Boolean(reminderSummaryText) && settings.showCollapsedText && collapsedRunningText === null;
   const collapsedIslandWidth =
     mode === "collapsed" && compactAudio
       ? COMPACT_AUDIO_COLLAPSED_ISLAND_WIDTH
-      : todoCollapsedIslandWidth;
+      : reminderVisible
+        ? Math.max(todoCollapsedIslandWidth, REMINDER_COLLAPSED_ISLAND_WIDTH)
+        : todoCollapsedIslandWidth;
   const { links: quickLinks } = useQuickLinks();
   const quickLinkTabs = useQuickLinkTabs();
   const activeQuickLinkTabId = useQuickLinkActiveTab();
@@ -151,6 +171,30 @@ export function IslandApp() {
   );
 
   useIdleTuck(settings.autoTuck, settings.autoTuckSeconds, isTucked, `${mode}:${page}`, tuckIsland);
+  const reminderAlertKey = reminders.alert ? `${reminders.alert.reminderId}:${reminders.alert.startedAt}` : null;
+  const openedReminderAlertRef = useRef<string | null>(null);
+  const reminderReturnRef = useRef<{ mode: IslandMode; page: IslandPage; isTucked: boolean } | null>(null);
+  useEffect(() => {
+    if (reminderAlertKey) {
+      if (openedReminderAlertRef.current === reminderAlertKey) return;
+      openedReminderAlertRef.current = reminderAlertKey;
+      if (!reminderReturnRef.current) reminderReturnRef.current = { mode, page, isTucked };
+      openIslandPage("reminders");
+      return;
+    }
+    openedReminderAlertRef.current = null;
+    const previous = reminderReturnRef.current;
+    reminderReturnRef.current = null;
+    if (!previous) return;
+    if (previous.mode === "expanded") {
+      setPage(previous.page);
+      openIslandPage(previous.page);
+    } else {
+      setPage(previous.page);
+      if (previous.isTucked) tuckIsland();
+      else collapseIsland();
+    }
+  }, [reminderAlertKey, mode, page, isTucked, openIslandPage, setPage, tuckIsland, collapseIsland]);
 
   const closeMailReader = qqMail.closeReader;
   const openMessages = useCallback((source: MessageSource) => {
@@ -331,6 +375,7 @@ export function IslandApp() {
         collapsedTaskTitle={collapsedTaskTitle}
         collapsedRunningText={collapsedRunningText}
         collapsedTodoCount={collapsedTodoCount}
+        upcomingReminder={upcomingReminderForShell}
         mediaState={mediaState}
         audioHoldActive={audioHoldActive}
         agentVisualState={agentVisualState}
@@ -375,6 +420,7 @@ export function IslandApp() {
         {page === "shelf" && <FileShelfPanel />}
         {page === "quickLinks" && <QuickLinksIslandPanel />}
         {page === "battery" && <BatteryPanel />}
+        {page === "reminders" && <RemindersPanel controller={reminders} />}
         {page === "clipboard" && (
           <ClipboardHistoryPanel
             snapshot={clipboardHistory}

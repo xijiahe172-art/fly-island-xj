@@ -422,6 +422,33 @@ export type Translations = {
     loading: string;
   };
 
+  reminders: {
+    title: string;
+    eventPlaceholder: string;
+    date: string;
+    time: string;
+    repeat: string;
+    once: string;
+    daily: string;
+    add: string;
+    empty: string;
+    errorTitle: string;
+    errorPast: string;
+    deleteNamed: (title: string) => string;
+    enableNamed: (title: string) => string;
+    disableNamed: (title: string) => string;
+    enabled: string;
+    disabled: string;
+    alertTitle: string;
+    dismiss: string;
+    snooze: string;
+    autoHint: string;
+    everyDay: string;
+    countdown: string;
+    nextLabel: string;
+    collapsed: (title: string) => string;
+  };
+
   clipboard: {
     title: string;
     favoriteCount: (count: number) => string;
