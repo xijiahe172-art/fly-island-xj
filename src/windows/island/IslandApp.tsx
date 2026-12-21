@@ -228,6 +228,7 @@ export function IslandApp() {
         }
       } else if (event.type === "drop") {
         dropRestoreRef.current = null;
+        openIslandPage("shelf");
         void addFileShelfPaths(event.paths);
       } else if (dropRestoreRef.current) {
         const restore = dropRestoreRef.current;
