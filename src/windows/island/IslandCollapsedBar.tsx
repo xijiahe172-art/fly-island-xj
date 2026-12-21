@@ -31,6 +31,7 @@ type IslandCollapsedBarProps = {
   collapsedTaskTitle: string | null;
   collapsedRunningText: string | null;
   collapsedTodoCount: number | null;
+  upcomingReminder: { label: string; countdown: string } | null;
   mediaState: MediaState;
   audioHoldActive: boolean;
   agentVisualState: AgentVisualState;
@@ -56,6 +57,7 @@ export function IslandCollapsedBar({
   collapsedTaskTitle,
   collapsedTodoCount,
   collapsedRunningText,
+  upcomingReminder,
   mediaState,
   audioHoldActive,
   agentVisualState,
@@ -70,9 +72,11 @@ export function IslandCollapsedBar({
   const isMusicPlaying = mediaState.playbackStatus === "playing";
   // 有消息时音频让位，消息动画优先
   // 没有音频设备时峰值恒为 0，用媒体会话的播放状态兜底，保证有声音就有波形
-  const showWave = audioHoldActive && !preview;
+  const showHigherPriorityText = showCollapsedText && (collapsedRunningText !== null || upcomingReminder !== null);
+  const showWave = audioHoldActive && !preview && !showHigherPriorityText;
   const compactAudio = showWave;
-  const showTodoText = showCollapsedText && !showWave;
+  const showReminderText = showCollapsedText && !showWave && collapsedRunningText === null && upcomingReminder !== null;
+  const showTodoText = showCollapsedText && !showWave && (collapsedRunningText !== null || upcomingReminder === null);
   const pulseClassName = [
     "island__pulse",
     `island__pulse--agent-${agentVisualState}`,
@@ -128,8 +132,19 @@ export function IslandCollapsedBar({
       >
         <span className={pulseClassName} title={agentStatusLabel} />
         <CollapsedMessageContent preview={preview} enabled={!isExpanded && !isTucked}>
-          {showTodoText && showTitle && (
+          {(showTodoText || showReminderText) && showTitle && (
             <span className="island__brand">习嘉禾</span>
+          )}
+          {showReminderText && upcomingReminder && (
+            <span className="island__reminder-time">
+              {upcomingReminder.label}
+            </span>
+          )}
+          {showReminderText && upcomingReminder && (
+            <span className="island__reminder-countdown">
+              <span className="island__reminder-digits">{upcomingReminder.countdown}</span>
+              <span className="island__reminder-suffix">{t.reminders.countdown}</span>
+            </span>
           )}
           {showTodoText && collapsedTodoCount !== null && (
             <span className="island__todo-count">

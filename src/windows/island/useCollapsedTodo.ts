@@ -19,6 +19,7 @@ export function useCollapsedTodo(
   settings: IslandSettings,
   _isRotationPaused: boolean,
   hasMessagePreview = false,
+  reminderSummaryText: string | null = null,
 ) {
   const t = useTranslation();
   const pendingTodoIds = useMemo(
@@ -69,8 +70,9 @@ export function useCollapsedTodo(
       ? t.island.pendingTodos(collapsedTodoCount)
       : "";
     const taskText = collapsedRunningText ?? collapsedTaskTitle ?? "";
+    const reminderText = collapsedRunningText ? null : reminderSummaryText;
     const text = settings.showCollapsedText
-      ? [countText, taskText].filter(Boolean).join(" ")
+      ? reminderText ?? [countText, taskText].filter(Boolean).join(" ")
       : "";
     // 折叠态品牌名单独渲染，宽度估算需一并计入，否则岛会右溢出被屏幕裁掉。
     const label = settings.showCollapsedText && settings.showTitle
@@ -80,7 +82,7 @@ export function useCollapsedTodo(
     const minWidth = hasMessagePreview ? MIN_MESSAGE_COLLAPSED_ISLAND_WIDTH : undefined;
     const maxWidth = hasMessagePreview ? MAX_MESSAGE_COLLAPSED_ISLAND_WIDTH : undefined;
     return getCollapsedIslandWidth(label, minWidth, maxWidth) + (settings.showTitle ? 28 : 0);
-  }, [collapsedRunningText, collapsedTaskTitle, collapsedTodoCount, hasMessagePreview, settings.showCollapsedText, settings.showTitle, t]);
+  }, [collapsedRunningText, collapsedTaskTitle, collapsedTodoCount, hasMessagePreview, reminderSummaryText, settings.showCollapsedText, settings.showTitle, t]);
 
   return { collapsedTaskTitle, collapsedTodoCount, collapsedRunningText, collapsedIslandWidth };
 }

@@ -1,4 +1,5 @@
 import {
+  AlarmClock,
   Bot,
   BatteryMedium,
   Bell,
@@ -77,26 +78,12 @@ export function IslandHeader({
           <ListChecks size={16} strokeWidth={1.9} aria-hidden="true" />
         </button>
         <button
-          className={`dot-button dot-button--clipboard ${
-            page === "clipboard" ? "dot-button--active" : ""
-          }`}
-          type="button"
-          title={t.island.clipboardHistory}
-          aria-label={t.island.clipboardHistory}
-          onClick={(event) => {
-            event.stopPropagation();
-            onPageChange("clipboard");
-          }}
-        >
-          <Clipboard size={16} strokeWidth={1.9} aria-hidden="true" />
-        </button>
-        <button
           className={`dot-button dot-button--dsh ${
             page === "dsh" ? "dot-button--active" : ""
           }`}
           type="button"
-          title={t.dsh.pageTitle}
-          aria-label={t.dsh.pageTitle}
+          title={t.agent.panelTitle}
+          aria-label={t.agent.panelTitle}
           onClick={(event) => {
             event.stopPropagation();
             onPageChange("dsh");
@@ -199,6 +186,32 @@ export function IslandHeader({
           }}
         >
           <Bell size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <button
+          className={`dot-button dot-button--reminders ${page === "reminders" ? "dot-button--active" : ""}`}
+          type="button"
+          title={t.reminders.title}
+          aria-label={t.reminders.title}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPageChange("reminders");
+          }}
+        >
+          <AlarmClock size={16} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <button
+          className={`dot-button dot-button--clipboard ${
+            page === "clipboard" ? "dot-button--active" : ""
+          }`}
+          type="button"
+          title={t.island.clipboardHistory}
+          aria-label={t.island.clipboardHistory}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPageChange("clipboard");
+          }}
+        >
+          <Clipboard size={16} strokeWidth={1.9} aria-hidden="true" />
         </button>
         <button
           className="dot-button dot-button--layout"

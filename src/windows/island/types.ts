@@ -10,6 +10,7 @@ export type IslandPage =
   | "calendar"
   | "shelf"
   | "quickLinks"
-  | "battery";
+  | "battery"
+  | "reminders";
 
 export type NativeGlassState = "active" | "css-fallback" | "disabled";
