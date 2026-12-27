@@ -141,16 +141,37 @@ pub fn get_file_shelf() -> Result<FileShelfSnapshot, String> {
     snapshot()
 }
 
+fn numbered_file_name(name: &str, number: usize, is_dir: bool, items: &[FileShelfItem]) -> String {
+    let path = Path::new(name);
+    let stem = path.file_stem().and_then(|value| value.to_str()).unwrap_or(name);
+    let extension = path.extension().and_then(|value| value.to_str()).filter(|value| !value.is_empty());
+    let mut number = number;
+    loop {
+        let candidate = if is_dir {
+            format!("{name}—#{number}")
+        } else if let Some(extension) = extension {
+            format!("{stem}—#{number}.{extension}")
+        } else {
+            format!("{stem}—#{number}")
+        };
+        if !items.iter().any(|item| item.name.to_lowercase() == candidate.to_lowercase()) {
+            return candidate;
+        }
+        number += 1;
+    }
+}
+
 #[tauri::command]
 pub fn add_file_shelf_paths(app: AppHandle, paths: Vec<String>) -> Result<FileShelfSnapshot, String> {
     let now = current_millis();
     let mut items = lock_items();
     for path in paths {
         let key = path.to_lowercase();
-        if items.iter().any(|item| item.path.to_lowercase() == key) {
-            continue;
-        }
-        if let Some(item) = item_for_path(path, now) {
+        let duplicate_count = items.iter().filter(|item| item.path.to_lowercase() == key).count();
+        if let Some(mut item) = item_for_path(path, now) {
+            if duplicate_count > 0 {
+                item.name = numbered_file_name(&item.name, duplicate_count + 1, item.is_dir, &items);
+            }
             items.insert(0, item);
         }
     }
@@ -301,4 +322,46 @@ fn current_millis() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|duration| duration.as_millis() as i64)
         .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn item(name: &str) -> FileShelfItem {
+        FileShelfItem {
+            id: name.to_string(),
+            path: name.to_string(),
+            name: name.to_string(),
+            is_dir: false,
+            size: 0,
+            added_at: 0,
+            pinned: false,
+        }
+    }
+
+    #[test]
+    fn duplicate_name_adds_number_before_extension() {
+        let items = vec![item("1号文件.md")];
+        assert_eq!(numbered_file_name("1号文件.md", 2, false, &items), "1号文件—#2.md");
+    }
+
+    #[test]
+    fn parenthesized_name_keeps_its_own_format() {
+        let items = vec![item("1号文件（2）.md")];
+        assert_eq!(numbered_file_name("1号文件（2）.md", 2, false, &items), "1号文件（2）—#2.md");
+    }
+
+    #[test]
+    fn numbered_name_skips_an_existing_collision() {
+        let items = vec![item("1号文件.md"), item("1号文件—#2.md")];
+        assert_eq!(numbered_file_name("1号文件.md", 2, false, &items), "1号文件—#3.md");
+    }
+
+    #[test]
+    fn directories_and_names_without_extension_are_supported() {
+        let items = vec![item("资料"), item("README")];
+        assert_eq!(numbered_file_name("资料", 2, true, &items), "资料—#2");
+        assert_eq!(numbered_file_name("README", 2, false, &items), "README—#2");
+    }
 }
