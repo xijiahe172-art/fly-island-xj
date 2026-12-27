@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useQQNotifications } from "../../features/messages/qq-notifications/QQNotifications";
 import { useTelegramNotifications } from "../../features/messages/telegram/useTelegramNotifications";
 import { useWeChatReminders } from "../../features/messages/wechat/WeChatReminders";
@@ -229,6 +230,9 @@ export function IslandApp() {
       } else if (event.type === "drop") {
         dropRestoreRef.current = null;
         openIslandPage("shelf");
+        void getCurrentWindow().setFocus().catch((error) => {
+          console.error("Failed to focus island after file drop", error);
+        });
         void addFileShelfPaths(event.paths);
       } else if (dropRestoreRef.current) {
         const restore = dropRestoreRef.current;
