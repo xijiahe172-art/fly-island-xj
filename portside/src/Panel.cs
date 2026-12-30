@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -82,6 +82,7 @@ namespace EdgeDock
             Dispatcher.BeginInvoke(new Action(async () => { await System.Threading.Tasks.Task.Delay(900); try { Warm(); } catch (Exception e) { Util.Log(e); } }), DispatcherPriority.ApplicationIdle);
             poll.Stop(); mediaTimer.Stop(); // both run only while the panel is open
             new System.Threading.Thread(WatchEdge) { IsBackground = true, Priority = System.Threading.ThreadPriority.AboveNormal }.Start();
+            StartArrow();
             // Runs at the last step so context menus close when the user clicks elsewhere.
             AddHandler(ContextMenuService.ContextMenuOpeningEvent, new ContextMenuEventHandler((s, e) => Native.SetForegroundWindow(hwnd)));
         }

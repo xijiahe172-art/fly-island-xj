@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -61,6 +61,7 @@ namespace EdgeDock
         public int IsleWins, ListWins = 2;                   // how open windows are shown in the island and elsewhere: 0 tiles, 1 icons, 2 groups
         public List<string> TileOrder = new List<string>();  // programs keep their places there
         public double SideAt = 0.5;                          // and where along it: 0 one end, 1 the other
+        public double ArrowAt = 0.5;                         // where the arrow handle sits along its edge: 0 one end, 1 the other
         public int StashWidth = 372;
         public bool ClipOn, NoClipPics; public int ClipMax = 100; // what is copied anywhere is kept as small tags in the stash
         public bool QuickClose;                              // goes away with the click, not only when the mouse leaves

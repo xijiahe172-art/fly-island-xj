@@ -21,6 +21,18 @@ https://github.com/user-attachments/assets/231b711f-3982-4fce-85de-90245630b6de
   </p>
 </div>
 
+> **非官方修改版**：本目录基于 [Portside（原 EdgeDock）](https://github.com/JaneHidos555/EdgeDock) 的 **v2.11.1** 官方源码，增加了可拖动的边缘箭头把手。原作者：JaneHidos555。MIT 许可。
+> 本修改版的 Windows x64 便携包见 [Portside v2.11.1 箭头把手版（预发布）](https://github.com/xijiahe172-art/fly-island-xj/releases/tag/portside-v2.11.1-arrow.1)。
+
+## 本修改版新增：可拖动的水波纹箭头把手
+
+- 隐藏时在屏幕边缘常驻半透明小箭头；单击展开 Portside；展开后箭头自动隐藏，鼠标离开并收起后恢复。
+- 向上/下拖动箭头：沿当前边缘移动；位置和所在边会保存到 `data/config.json` 的 `ArrowAt`、`Side`。
+- 向左/右拖动箭头：离开边缘一定距离后变成半透明圆形（32 DIP，是旧版 16 DIP 的 2 倍），拖动时带轻微水滴伸缩晃动和两圈向外扩散并淡出的波纹；松手后按鼠标所在的左/右半边吸附到左边或右边，并恢复箭头。动画只在拖动圆球时播放。
+- 不改变 Portside 原有的“鼠标碰到屏幕边缘就滑出”。如果只想点击箭头呼出，请在「设置 → 呼出和收起」关闭「鼠标碰到屏幕边缘就滑出」（对应 `NoEdge=true`）。
+- `Alt + ~`、托盘、面板内容和其它设置保持原样。
+
+详细说明见 [箭头把手说明](箭头把手说明.md)。源码改动集中在 `src/Arrow.cs`（新增）、`src/Panel.cs` 和 `src/Core.cs`。
 ## v2.11.1
 
 拖文件到应用图标上停一下，即可把窗口带到前台。松在图标上也可先复制文件，再到窗口里按 Ctrl+V 粘贴。
